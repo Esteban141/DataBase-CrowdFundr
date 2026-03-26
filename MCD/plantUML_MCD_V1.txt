@@ -1,0 +1,121 @@
+@startuml
+class Avis {
+  note: float {0 <= note <= 5}
+  date: date
+  commentaire: text
+}
+Avis "0..*" -- "1" Projet
+Avis "0..*" -- "1" Utilisateur
+
+note right of Avis
+  Unicité (Utilisateur, Projet) : Un seul avis par utilisateur 
+  pour un projet
+
+  Contrainte non modélisable : Un avis ne peut être donné 
+  que si l'utilisateur a contribué au projet correspondant.
+end note
+
+class Utilisateur {
+  pseudo: str {key}
+  mail: str (like "%@%.%")
+  nom: str
+  dateNaissance: date
+}
+Utilisateur "1" -- "0..*" Contribution
+
+class Contribution {
+  date_heure: date
+  montant: num
+}
+Contribution "1" -- "0..1" Contrepartie
+Contribution "0..*" -- "1" Projet
+
+abstract class Contrepartie {
+}
+
+class Contrepartie_numerique extends Contrepartie {
+  taille: num
+}
+Contrepartie_numerique "0..*" -- "1" Format
+
+class Contrepartie_physique extends Contrepartie {
+  poidsEstime: num
+  fraisLivraison: num
+}
+Contrepartie_physique "0..*" -- "1" Expediteur
+
+class Format {
+  nom: str
+}
+
+class Expediteur {
+  nom: str
+  delaisLivraisonMoyen: num
+}
+
+abstract class Projet {
+  titre: str
+  description: str
+  objectifFinancier: num
+  dateLancement: date
+}
+
+class Projet_Social extends Projet {
+}
+Projet_Social "1..*" -- "1" Region
+Projet_Social "0..*" -- "1..*" ONG
+
+class Projet_Tech extends Projet {
+  typeInnovation: str
+}
+
+class Projet_Art extends Projet {
+  mediumPrincipal: str
+}
+
+class Membre {
+  nom: str
+  prenom: str
+  dateNaissance: date
+}
+Membre "1" -- "1..*" Collaboration
+Membre "0..*" -- "1" Pays
+
+class Collaboration {
+}
+Collaboration "1..*" -- "1" Role
+Collaboration"1..*" -- "1" Projet
+
+class Role {
+  nom: str
+}
+
+note right of Collaboration
+  Unicité (Membre, Projet) : 
+  un membre ne peut avoir 
+  qu'un seul rôle par projet
+end note
+
+class Incubateur {
+  nom: str
+  anneeCreation: date
+  budgetAccompagnement: num
+}
+Incubateur "0..1" -- "0..*" Projet
+
+class Region {
+  nom: str
+}
+Region "0..*" -- "1" Pays
+
+class ONG {
+  numEnregistrement: str {key}
+  nom: str
+}
+ONG "0..*" -- "1" Pays
+
+class Pays {
+  code: str {key}
+  nom: str
+}
+@enduml
