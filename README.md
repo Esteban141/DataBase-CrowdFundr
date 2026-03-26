@@ -16,6 +16,18 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 
 ---
 
+## Répartition du travail
+| Phase         | Esteban | Kilian | Maxime | Timothé |
+|---------------|---------|--------|--------|---------|
+| NdC           |    1    |    1   |    1   |    1    |
+| MCD           |    1    |    1   |    1   |    1    |
+| MLD           |    0    |    0   |    0   |    0    |
+| SQL           |    0    |    0   |    0   |    0    |
+| Python        |    0    |    0   |    0   |    0    |
+| Normalisation |    0    |    0   |    0   |    0    |
+
+---
+
 ## Concepts et entités principales
 
 ### Projet
