@@ -193,5 +193,7 @@ Les identifiants techniques ont été ajoutés aux entités principales afin de 
 La contrainte d'évaluation conditionnée à une contribution préalable pourra être traduite dans le modèle relationnel à l'aide d'une contrainte d'inclusion ou d'une clé étrangère adaptée selon la transformation retenue.
 
 ---
-Esteban RODRIGUES - Kilian LENTZ - Maxime GAMONDELE - Timothée POUPINEAU
+
+**Esteban RODRIGUES - Kilian LENTZ - Maxime GAMONDELE - Timothée POUPINEAU**
+
 ---
