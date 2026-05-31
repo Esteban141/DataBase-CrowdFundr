@@ -19,9 +19,9 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 ## Répartition du travail
 | Phase         | Esteban | Kilian | Maxime | Timothé |
 |---------------|---------|--------|--------|---------|
-| NdC           |    1    |    1   |    1   |    1    |
-| MCD           |    1    |    1   |    1   |    1    |
-| MLD           |    0    |    0   |    0   |    0    |
+| NdC           |    2    |    0   |    0   |    1    |
+| MCD           |    1    |    1   |    2   |    1    |
+| MLD           |    0    |    1   |    0   |    0    |
 | SQL           |    0    |    0   |    0   |    0    |
 | Python        |    0    |    0   |    0   |    0    |
 | Normalisation |    0    |    0   |    0   |    0    |
@@ -30,69 +30,168 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 
 ## Concepts et entités principales
 
-### Projet
-Un projet possède :
+### Personne
 
-- Titre, description, objectif financier et date de lancement
-- Optionnellement un incubateur partenaire
-- Des attributs spécifiques selon le type :
-  - **Technologique** : type d’innovation
-  - **Artistique** : médium principal
-  - **Social** : région cible et éventuellement un ou plusieurs soutiens d’ONG
+Une personne possède :
+
+- Un identifiant unique
+- Un nom
+- Une date de naissance
+
+Cette entité abstraite est spécialisée en :
 
 ### Utilisateur
-Un utilisateur (contributeur) possède :
 
-- Pseudo unique, adresse mail, nom, date de naissance
-- Peut effectuer plusieurs contributions financières à un même projet
-- Peut évaluer un projet (note de 1 à 5) et laisser un avis textuel
+Un utilisateur possède :
 
-### Contribution et Contrepartie
-- Une **contribution** est liée à un utilisateur et à un projet, possède une date et un montant, et peut inclure une contrepartie.
-- Les **contreparties** peuvent être :
-  - **Numériques** : format de fichier et taille en Mo
-  - **Physiques** : poids estimé et frais de livraison, expédiées par un transporteur unique
+- Un pseudo
+- Une adresse mail
+- Les attributs hérités de Personne
 
-### Équipe et Rôles
-- Un projet peut être porté par plusieurs membres d’équipe
-- Chaque membre a un **rôle unique** par projet (chef de projet, développeur, designer, community manager)
+Il peut :
 
-### Incubateurs et ONG
-- Les projets peuvent être accompagnés par un incubateur
-- Les projets sociaux peuvent être soutenus par une ou plusieurs ONG
+- Effectuer plusieurs contributions financières à des projets
+- Évaluer des projets auxquels il a contribué
 
----
+### Membre
+
+Un membre d'équipe possède :
+
+- Un prénom
+- Un pays
+- Les attributs hérités de Personne
+
+Il peut participer à plusieurs projets.
+
+### Projet
+
+Un projet possède :
+
+- Un identifiant unique
+- Un titre
+- Une description
+- Un objectif financier
+- Une date de lancement
+- Éventuellement un incubateur partenaire
+
+Trois spécialisations sont distinguées :
+
+- Projet technologique
+- Projet artistique
+- Projet social
+
+Éventuellement une ou plusieurs ONG partenaires
+
+### Contribution
+
+La contribution est modélisée comme une classe d'association entre un utilisateur et un projet.
+
+Elle possède :
+
+- Une date
+- Un montant
+
+Une contribution peut être associée à une contrepartie.
+
+Un même utilisateur peut effectuer plusieurs contributions sur un même projet.
+
+### Avis
+
+L'avis est modélisé comme une classe d'association entre un utilisateur et un projet.
+
+Il possède :
+
+- Une note comprise entre 0 et 5
+- Une date
+- Un commentaire
+
+Chaque couple (Utilisateur, Projet) ne peut posséder qu'un seul avis.
+
+### Collaboration
+
+La collaboration est modélisée comme une classe d'association entre un membre et un projet.
+
+Elle possède :
+
+- Un rôle
+
+Chaque membre ne peut avoir qu'un seul rôle pour un projet donné.
+
+### Contreparties
+
+Une contrepartie possède un identifiant unique.
+
+Deux spécialisations existent :
+
+- Contrepartie numérique
+- Contrepartie physique
+
+Chaque contrepartie physique est expédiée par un expéditeur unique.
+
+### Expéditeur
+
+Un expéditeur possède :
+
+- Un identifiant unique
+- Un nom
+- Un délai moyen de livraison
+
+### ONG
+
+Une ONG possède :
+
+- Un numéro d'enregistrement unique
+- Un nom
+- Un pays
+
+Les ONG peuvent soutenir plusieurs projets sociaux.
+
+### Incubateur
+
+Un incubateur possède :
+
+- Un identifiant unique
+- Un nom
+- Une année de création
+- Un budget d'accompagnement
+
+Un incubateur peut accompagner plusieurs projets.
 
 ## Contraintes métier importantes
 
-Certaines règles métier ne peuvent pas être représentées directement dans le MCD mais sont très importantes pour la logique applicative :
+Les contraintes suivantes doivent être respectées :
 
-- Un utilisateur **ne peut laisser qu’un seul avis par projet**.  
-- Un utilisateur **ne peut évaluer un projet que s’il a déjà contribué financièrement** à ce projet.  
-- Un membre d’équipe **ne peut avoir qu’un seul rôle par projet**.  
-- Le montant total collecté pour un projet **n’est pas stocké** mais calculé dynamiquement comme la somme des contributions.  
-- Les cardinalités minimales ont été définies à 0 lorsque le sujet ne précisait pas de contrainte stricte (ex. pour pays, ONG ou transporteurs), afin de conserver une modélisation neutre et flexible.
+- Un utilisateur peut effectuer **plusieurs contributions** sur un même projet.
+- Un utilisateur ne peut laisser qu'un seul avis par projet.
+- Un membre d'équipe ne peut avoir qu'un seul rôle par projet.
+- Le montant total collecté pour un projet n'est pas stocké ; il est calculé comme la somme des contributions associées.
+- Un projet peut être accompagné par au plus un incubateur.
+- Une contribution peut être associée à au plus une contrepartie.
 
----
+### Contrainte d'inclusion entre Avis et Contribution
+
+Un utilisateur ne peut évaluer un projet que s'il a déjà contribué à ce projet.
+
+Cette règle est exprimable dans le modèle relationnel par une contrainte d'inclusion :
+
+```
+idUtilisateur,idProjet (Avis) ⊆ idUtilisateur,idProjet(Contribution)
+```
+
+Cette contrainte garantit que tout couple (Utilisateur, Projet) présent dans la relation Avis est également présent dans la relation Contribution.
 
 ## Notes techniques
 
-- La base est conçue pour gérer les relations complexes entre projets, contributeurs et contreparties, tout en respectant les contraintes d’unicité et les dépendances métier.  
-- Les types de projet sont modélisés avec des classes abstraites et spécialisées (héritage) pour distinguer les attributs propres à chaque type.  
-- Les relations entre entités telles que `Contribution ↔ Projet ↔ Contrepartie` ou `Membre ↔ Collaboration ↔ Projet` sont définies pour simplifier le plus possible les requêtes SQL ammenées à manipuler les données de ces tables.
+Les spécialisations Personne, Projet et Contrepartie sont modélisées par héritage.
+
+Les associations porteuses d'attributs (Contribution, Avis, Collaboration) sont modélisées sous forme de classes d'association.
+
+Les notions de région, pays, format de fichier et rôle sont représentées par des attributs simples car elles ne possèdent pas suffisamment de propriétés propres pour justifier une entité indépendante dans le MCD.
+
+Les identifiants techniques ont été ajoutés aux entités principales afin de faciliter leur transformation vers le modèle relationnel.
+
+La contrainte d'évaluation conditionnée à une contribution préalable pourra être traduite dans le modèle relationnel à l'aide d'une contrainte d'inclusion ou d'une clé étrangère adaptée selon la transformation retenue.
 
 ---
-
-## Objectifs fonctionnels
-
-La base permet de répondre aux questions techniques énoncées dans le sujet :
-
-1. **Projets artistiques dépassant leur objectif financier** impliquant des membres spécifiques.
-2. **Moyenne des notes des projets sociaux** soutenus par une ONG particulière, filtrée par montant de contribution.
-3. **Nombre d’utilisateurs distincts** ayant réclamé au moins une contrepartie physique via un transporteur donné pour des projets accompagnés par un incubateur.
-
----
-
 Esteban RODRIGUES - Kilian LENTZ - Maxime GAMONDELE - Timothée POUPINEAU
-
 ---
