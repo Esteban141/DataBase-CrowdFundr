@@ -1,0 +1,99 @@
+@startuml
+
+abstract class Personne {
+  id_personne: int {key}
+  nom: str
+  dateNaissance: date
+}
+
+class Utilisateur extends Personne {
+  pseudo: str
+  mail: str (like "%@%.%")
+}
+
+class Membre extends Personne{
+  prenom: str
+  pays: str
+}
+
+abstract class Projet {
+  id_projet : int {key}
+  titre: str
+  description: str
+  objectifFinancier: num
+  dateLancement: date
+}
+Utilisateur "0..*" -- "0..*" Projet : Contribue >
+Utilisateur "0..*" -- "1..*" Projet : Evalue >
+Membre "1..*" -- "0..*" Projet : Collabore >
+
+class Projet_Social extends Projet {
+  region : str
+}
+
+class Projet_Tech extends Projet {
+  typeInnovation: str
+}
+
+class Projet_Art extends Projet {
+  mediumPrincipal: str
+}
+
+class ONG {
+  numEnregistrement: str {key}
+  nom: str
+  pays : str
+}
+Projet_Social "0..*" -- "0..*" ONG : Soutient <
+
+class Incubateur {
+  id_incubateur : int {key}
+  nom: str
+  anneeCreation: date
+  budgetAccompagnement: num
+}
+Incubateur "0..1" -- "0..*" Projet : Accompagne >
+
+abstract class Contrepartie {
+  id_contrepartie : int {key}
+}
+
+class Contrepartie_numerique extends Contrepartie {
+  taille: num
+  format : str
+}
+
+class Contrepartie_physique extends Contrepartie {
+  poidsEstime: num
+  fraisLivraison: num
+}
+
+class Expediteur {
+  id_expediteur : int {key}
+  nom: str
+  delaisLivraisonMoyen: num
+}
+Contrepartie_physique "0..*" -- "1" Expediteur : Envoie <
+
+class Contribution {
+  date_heure: date
+  montant: num
+}
+(Utilisateur, Projet) .. Contribution
+Contribution "1" -- "0..1" Contrepartie : Recoit >
+
+class Avis {
+  note: float {0 <= note <= 5}
+  date: date
+  commentaire: text
+}
+(Utilisateur, Projet) .. Avis
+Avis ..> Contribution : {I}
+
+
+class Collaboration {
+  role : str
+}
+(Membre, Projet) .. Collaboration
+
+@enduml
