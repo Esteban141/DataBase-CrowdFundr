@@ -23,7 +23,7 @@ abstract class Projet {
   objectifFinancier: num
   dateLancement: date
 }
-Utilisateur "0..*" -- "0..*" Projet : Effectue >
+Utilisateur "0..*" -- "0..*" Projet : Contribue >
 Utilisateur "0..*" -- "1..*" Projet : Evalue >
 Membre "1..*" -- "0..*" Projet : Collabore >
 
@@ -88,6 +88,7 @@ class Avis {
   commentaire: text
 }
 (Utilisateur, Projet) .. Avis
+Avis ..> Contribution : {I}
 
 
 class Collaboration {
