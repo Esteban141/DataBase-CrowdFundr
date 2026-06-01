@@ -1,8 +1,7 @@
-Personne (#id_personne : int, nom : str, dateNaissance : date)
-Utilisateur (#id_personne => Personne, pseudo : str, mail : str)
-Membre (#id_personne => Personne, prenom : str, pays : str)
+Utilisateur (#id_personne : int, nom : str, dateNaissance : date, pseudo : str, mail : str CHECK (mail LIKE "%@%.%"))
+Membre (#id_personne : int, nom : str, dateNaissance : date, prenom : str, pays : str)
 
-Incubateur (#id_incubateur : int, nom : str, anneeCreation : date, budgetAccompagnement : num)
+Incubateur (#id_incubateur : int, nom : str, anneeCreation : int, budgetAccompagnement : num)
 
 Projet (#id_projet : int, titre : str, description : str, objectifFinancier : num, dateLancement : date, id_incubateur => Incubateur)
 
@@ -13,11 +12,12 @@ Projet_Social (#id_projet => Projet, region : str)
 ONG (#numEnregistrement : str, nom : str, pays : str)
 Soutient (#id_projet => Projet_Social, #numEnregistrement => ONG)
 
-Contribution (#id_personne => Utilisateur, #id_projet => Projet, #date_heure : date, montant : num)
-Avis (#id_personne => Utilisateur, #id_projet => Projet, note : float, date : date, commentaire : text)
+
+Contribution (#id_contribution : int, id_personne => Utilisateur, id_projet => Projet, date_heure : date, montant : num)
+Avis (#id_personne => Utilisateur, #id_projet => Projet, note : float CHECK (note >= 0 AND note <= 5), date : date, commentaire : text)
 Collaboration (#id_personne => Membre, #id_projet => Projet, role : str)
 
 Expediteur (#id_expediteur : int, nom : str, delaisLivraisonMoyen : num)
-Contrepartie (#id_contrepartie : int, id_personne => Utilisateur, id_projet => Projet)
+Contrepartie (#id_contrepartie : int, id_contribution => Contribution {UNIQUE, NOT NULL})
 Contrepartie_numerique (#id_contrepartie => Contrepartie, taille : num, format : str)
-Contrepartie_physique (#id_contrepartie => Contrepartie, poidsEstime : num, fraisLivraison : num, id_expediteur => Expediteur)
+Contrepartie_physique (#id_contrepartie => Contrepartie, poidsEstime : num, fraisLivraison : num, id_expediteur => Expediteur {NOT NULL})
