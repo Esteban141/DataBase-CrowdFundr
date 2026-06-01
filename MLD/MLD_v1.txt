@@ -13,7 +13,7 @@ Projet_Social (#id_projet => Projet, region : str)
 ONG (#numEnregistrement : str, nom : str, pays : str)
 Soutient (#id_projet => Projet_Social, #numEnregistrement => ONG)
 
-Contribution (#id_personne => Utilisateur, #id_projet => Projet, date_heure : date, montant : num)
+Contribution (#id_personne => Utilisateur, #id_projet => Projet, #date_heure : date, montant : num)
 Avis (#id_personne => Utilisateur, #id_projet => Projet, note : float, date : date, commentaire : text)
 Collaboration (#id_personne => Membre, #id_projet => Projet, role : str)
 
