@@ -17,11 +17,11 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 ---
 
 ## Répartition du travail
-| Phase         | Esteban | Kilian | Maxime | Timothé |
+| Phase         | Esteban | Kilian | Maxime | Timothée|
 |---------------|---------|--------|--------|---------|
 | NdC           |    2    |    0   |    0   |    1    |
 | MCD           |    1    |    1   |    2   |    1    |
-| MLD           |    0    |    1   |    0   |    0    |
+| MLD           |    0    |    1   |    1   |    1    |
 | SQL           |    0    |    0   |    0   |    0    |
 | Python        |    0    |    0   |    0   |    0    |
 | Normalisation |    0    |    0   |    0   |    0    |

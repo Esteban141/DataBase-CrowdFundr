@@ -1,4 +1,7 @@
-Utilisateur (#id_personne : int, nom : str, dateNaissance : date, pseudo : str, mail : str CHECK (mail LIKE "%@%.%"))
+##### SCHÉMA RELATIONNEL
+
+
+Utilisateur (#id_personne : int, nom : str, dateNaissance : date, pseudo : str {UNIQUE}, mail : str CHECK (mail LIKE "%@%.%"))
 Membre (#id_personne : int, nom : str, dateNaissance : date, prenom : str, pays : str)
 
 Incubateur (#id_incubateur : int, nom : str, anneeCreation : int, budgetAccompagnement : num)
@@ -14,10 +17,33 @@ Soutient (#id_projet => Projet_Social, #numEnregistrement => ONG)
 
 
 Contribution (#id_contribution : int, id_personne => Utilisateur, id_projet => Projet, date_heure : date, montant : num)
-Avis (#id_personne => Utilisateur, #id_projet => Projet, note : float CHECK (note >= 0 AND note <= 5), date : date, commentaire : text)
+Avis (#id_personne => Utilisateur, #id_projet => Projet, note : float CHECK (note >= 1 AND note <= 5), date : date, commentaire : text)
 Collaboration (#id_personne => Membre, #id_projet => Projet, role : str)
 
 Expediteur (#id_expediteur : int, nom : str, delaisLivraisonMoyen : num)
 Contrepartie (#id_contrepartie : int, id_contribution => Contribution {UNIQUE, NOT NULL})
 Contrepartie_numerique (#id_contrepartie => Contrepartie, taille : num, format : str)
 Contrepartie_physique (#id_contrepartie => Contrepartie, poidsEstime : num, fraisLivraison : num, id_expediteur => Expediteur {NOT NULL})
+
+
+
+##### CONTRAINTES D'INTÉGRITÉ
+
+
+# Héritage exclusif par les classes filles (Personne abstraite)
+INTERSECTION(PROJECTION(Utilisateur,id_personne),PROJECTION(Membre,id_personne))={}
+
+# Contrainte d'inclusion {I} (Avis -> Contribution)
+PROJECTION(Avis,id_personne,id_projet) INCLUS DANS PROJECTION(Contribution,id_personne,id_projet)
+
+# Héritage par référence avec classe mère abstraite (Projet) :
+PROJECTION(Projet,id_projet) = PROJECTION(Projet_Tech,id_projet) UNION PROJECTION(Projet_Art,id_projet) UNION PROJECTION(Projet_Social,id_projet)
+INTERSECTION(PROJECTION(Projet_Tech,id_projet),PROJECTION(Projet_Art,id_projet))={}
+INTERSECTION(PROJECTION(Projet_Tech,id_projet), PROJECTION(Projet_Social, id_projet)) = {}
+INTERSECTION(PROJECTION(Projet_Art,id_projet),PROJECTION(Projet_Social,id_projet))={}
+
+# Héritage par référence avec classe mère abstraite (Contrepartie) :
+PROJECTION(Contrepartie,id_contrepartie)=PROJECTION(Contrepartie_numerique,id_contrepartie) UNION PROJECTION(Contrepartie_physique,id_contrepartie)
+INTERSECTION(PROJECTION(Contrepartie_numerique,id_contrepartie),PROJECTION(Contrepartie_physique,id_contrepartie))={}
+
+
