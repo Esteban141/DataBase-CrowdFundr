@@ -34,8 +34,7 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 
 Une personne possède :
 
-- Un identifiant unique
-- Un nom
+- Un nom (clé candidate)
 - Une date de naissance
 
 Cette entité abstraite est spécialisée en :
@@ -44,7 +43,7 @@ Cette entité abstraite est spécialisée en :
 
 Un utilisateur possède :
 
-- Un pseudo
+- Un pseudo (unique et clé candidate)
 - Une adresse mail
 - Les attributs hérités de Personne
 
@@ -57,7 +56,7 @@ Il peut :
 
 Un membre d'équipe possède :
 
-- Un prénom
+- Un prénom (clé candidate)
 - Un pays
 - Les attributs hérités de Personne
 
@@ -67,8 +66,7 @@ Il peut participer à plusieurs projets.
 
 Un projet possède :
 
-- Un identifiant unique
-- Un titre
+- Un titre (clé candidate)
 - Une description
 - Un objectif financier
 - Une date de lancement
@@ -119,7 +117,7 @@ Chaque membre ne peut avoir qu'un seul rôle pour un projet donné.
 
 ### Contreparties
 
-Une contrepartie possède un identifiant unique.
+Une contrepartie ne possède aucun attribut dans le MCD.
 
 Deux spécialisations existent :
 
@@ -132,8 +130,7 @@ Chaque contrepartie physique est expédiée par un expéditeur unique.
 
 Un expéditeur possède :
 
-- Un identifiant unique
-- Un nom
+- Un nom (clé candidate)
 - Un délai moyen de livraison
 
 ### ONG
@@ -150,8 +147,7 @@ Les ONG peuvent soutenir plusieurs projets sociaux.
 
 Un incubateur possède :
 
-- Un identifiant unique
-- Un nom
+- Un nom (clé candidate)
 - Une année de création
 - Un budget d'accompagnement
 
@@ -181,6 +177,8 @@ idUtilisateur,idProjet (Avis) ⊆ idUtilisateur,idProjet(Contribution)
 Cette contrainte garantit que tout couple (Utilisateur, Projet) présent dans la relation Avis est également présent dans la relation Contribution.
 
 ## Notes techniques
+
+**Changement des clés entre MCD et MLD :** Toutes les clés candidates à l'exception du numéro d'enregistrement sur la table des ONG, ont été remplacées par des clés artificielles lors du passage du MCD au MLD. 
 
 Les spécialisations Personne, Projet et Contrepartie sont modélisées par héritage.
 

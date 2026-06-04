@@ -1,24 +1,22 @@
 @startuml
 
 abstract class Personne {
-  id_personne: int {key}
-  nom: str
+  nom: str {key}
   dateNaissance: date
 }
 
 class Utilisateur extends Personne {
-  pseudo: str
+  pseudo: str {key}
   mail: str (like "%@%.%")
 }
 
 class Membre extends Personne{
-  prenom: str
+  prenom: str {key}
   pays: str
 }
 
 abstract class Projet {
-  id_projet : int {key}
-  titre: str
+  titre: str {key}
   description: str
   objectifFinancier: num
   dateLancement: date
@@ -47,15 +45,13 @@ class ONG {
 Projet_Social "0..*" -- "0..*" ONG : Soutient <
 
 class Incubateur {
-  id_incubateur : int {key}
-  nom: str
+  nom: str {key}
   anneeCreation: date
   budgetAccompagnement: num
 }
 Incubateur "0..1" -- "0..*" Projet : Accompagne >
 
 abstract class Contrepartie {
-  id_contrepartie : int {key}
 }
 
 class Contrepartie_numerique extends Contrepartie {
@@ -69,14 +65,13 @@ class Contrepartie_physique extends Contrepartie {
 }
 
 class Expediteur {
-  id_expediteur : int {key}
-  nom: str
+  nom: str {key}
   delaisLivraisonMoyen: num
 }
 Contrepartie_physique "0..*" -- "1" Expediteur : Envoie <
 
 class Contribution {
-  date_heure: date
+  date_heure: datetime
   montant: num
 }
 (Utilisateur, Projet) .. Contribution
