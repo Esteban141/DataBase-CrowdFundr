@@ -1,0 +1,4 @@
+1. Quels projets artistiques font intervenir à la fois Carlos Gomez et Jan Novak (membres d'équipe) et ont dépassé leur objectif financier (somme des contributions > objectif) ?
+2. Quelle est la moyenne des notes des projets sociaux qui sont soutenus par l'ONG nommée Digital Resilience Fund, en ne prenant en compte que les utilisateurs ayant apporté une contribution supérieure à 50 euros sur ces projets ?
+3. Pour chaque projet accompagné par un incubateur, combien d'utilisateurs distincts ont réclamé au moins une contrepartie physique expédiée via le transporteur "Logistique Défense Express" lors de leurs contributions ?
+
