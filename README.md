@@ -21,8 +21,8 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 |---------------|---------|--------|--------|---------|
 | NdC           |    2    |    0   |    0   |    1    |
 | MCD           |    1    |    1   |    2   |    1    |
-| MLD           |    0    |    1   |    1   |    1    |
-| SQL           |    0    |    0   |    0   |    0    |
+| MLD           |    1    |    1   |    1   |    1    |
+| SQL           |    0    |    1   |    1   |    1    |
 | Python        |    0    |    0   |    0   |    0    |
 | Normalisation |    0    |    0   |    0   |    0    |
 
