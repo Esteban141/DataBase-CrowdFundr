@@ -1,3 +1,52 @@
+--SELECT ALL
+
+--Personnes
+SELECT * FROM Utilisateur;
+SELECT * FROM Membre;
+--Projet/ incubateurs 
+SELECT * FROM Incubateur;
+SELECT * FROM Projet;
+SELECT * FROM Projet_Tech;
+SELECT * FROM Projet_Art;
+SELECT * FROM Projet_Social;
+-- ONG et Interventions
+SELECT * FROM ONG;
+SELECT * FROM Soutient;
+SELECT * FROM Collaboration;
+-- Engagement des utilisateurs
+SELECT * FROM Contribution;
+SELECT * FROM Avis;
+-- Contreparties et Logistique
+SELECT * FROM Expediteur;
+SELECT * FROM Contrepartie;
+SELECT * FROM Contrepartie_numerique;
+SELECT * FROM Contrepartie_physique;
+
+
+--SELECT WHERE ID =x sur Utilisateur/Projet/Avis/Projet/Contribution 
+--Utilisateur 
+SELECT * FROM Utilisateur 
+WHERE id_personne = 101;
+
+--Projet
+SELECT * FROM Projet 
+WHERE id_projet = 1;
+
+--Contrepartie 
+SELECT * FROM Contrepartie 
+WHERE id_contrepartie = 301;
+
+--Avis
+SELECT * FROM Avis 
+WHERE id_personne = 101 AND id_projet = 1;
+
+--Contribution
+SELECT * FROM Contribution 
+WHERE id_contribution = 501;
+
+
+-- QUESTIONS / BESOIN 
+-- Q1
 SELECT 
     p.id_projet, 
     p.titre, 
@@ -20,7 +69,7 @@ AND p.id_projet IN (
 )
 GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
-
+-- Q2
 SELECT 
     p.id_projet, 
     p.titre, 
@@ -39,7 +88,7 @@ WHERE o.nom = 'Digital Resilience Fund'
         AND con.montant > 50.00
   )
 GROUP BY p.id_projet, p.titre;
-
+-- Q3
 SELECT 
     p.id_projet, 
     p.titre, 
