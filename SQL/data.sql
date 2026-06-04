@@ -150,8 +150,8 @@ INSERT INTO Contribution (id_contribution, id_personne, id_projet, date_heure, m
 (507, 107, 7, '2023-10-01 08:00:00', 50000.00),
 (508, 108, 8, '2024-04-10 13:35:00', 2200.00),
 (509, 109, 9, '2023-09-02 10:50:00', 4300.00),
-(510, 110, 10, '2024-01-25 17:05:00', 1800.00);
-(601, 101, 11, '2024-06-05 10:00:00', 55000.00);
+(510, 110, 10, '2024-01-25 17:05:00', 1800.00),
+(601, 101, 11, '2024-06-05 10:00:00', 55000.00),
 (602, 102, 21, '2024-03-01 12:00:00', 100.00);
 
 -- 11. Avis
@@ -165,7 +165,7 @@ INSERT INTO Avis (id_personne, id_projet, note, date, commentaire) VALUES
 (107, 7, 4.2, '2023-10-15', 'Destruction propre des cibles drones d''exercice.'),
 (108, 8, 4.7, '2024-04-20', 'Détection acoustique sous-marine sans faille.'),
 (109, 9, 4.0, '2023-09-10', 'La vision thermique superposée est excellente.'),
-(110, 10, 4.9, '2024-02-02', 'Réseau stable même en milieu fortement brouillé.');
+(110, 10, 4.9, '2024-02-02', 'Réseau stable même en milieu fortement brouillé.'),
 (102, 21, 4.5, '2024-03-10', 'Initiative vitale pour la protection des données des réfugiés.');
 
 -- 12. Collaboration
@@ -179,7 +179,7 @@ INSERT INTO Collaboration (id_personne, id_projet, role) VALUES
 (207, 7, 'Architecte Systèmes d''Armes Optroniques'),
 (208, 8, 'Pilote d''Essai AUV'),
 (209, 9, 'Développeur Réalité Augmentée HUD'),
-(210, 10, 'Ingénieur Télécoms Réseaux Militaires');
+(210, 10, 'Ingénieur Télécoms Réseaux Militaires'),
 (203, 11, 'Directeur Artistique'),
 (204, 11, 'Scénographe');
 
