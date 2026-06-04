@@ -1,10 +1,8 @@
 -- ============================================================================
--- SCRIPT D'INSERTION SQL : THÈME "WAR TECH" (TECHNOLOGIES DE DÉFENSE)
--- Minimum de 10 lignes par table, respectant toutes les contraintes de clés et de types.
+-- SCRIPT CORRIGÉ : THÈME "WAR TECH" (ID DE 1 À 30 DANS LA TABLE MÈRE)
 -- ============================================================================
 
 -- 1. Table: Utilisateur
--- Contraintes : mail valide (%@%.%), pseudo unique, id_personne PK
 INSERT INTO Utilisateur (id_personne, nom, dateNaissance, pseudo, mail) VALUES
 (101, 'Kovacs Alexei', '1988-04-12', 'cyber_vanguard', 'alexei.k@vanguard-defense.mil'),
 (102, 'Vance Morgan', '1992-08-24', 'aegis_operator', 'm.vance@aegis-tactical.com'),
@@ -18,7 +16,6 @@ INSERT INTO Utilisateur (id_personne, nom, dateNaissance, pseudo, mail) VALUES
 (110, 'Santos Isabella', '1994-06-11', 'amazon_sentry', 'isabella.s@defesa.gov.br');
 
 -- 2. Table: Membre
--- Contraintes : id_personne PK
 INSERT INTO Membre (id_personne, nom, dateNaissance, prenom, pays) VALUES
 (201, 'Harding', '1979-02-14', 'James', 'United States'),
 (202, 'Lindqvist', '1986-07-21', 'Freja', 'Sweden'),
@@ -32,7 +29,6 @@ INSERT INTO Membre (id_personne, nom, dateNaissance, prenom, pays) VALUES
 (210, 'Lefevre', '1992-04-03', 'Pierre', 'France');
 
 -- 3. Table: Incubateur
--- Contraintes : id_incubateur PK
 INSERT INTO Incubateur (id_incubateur, nom, anneeCreation, budgetAccompagnement) VALUES
 (1, 'DARPA Advanced Tech Hub', 2015, 50000000.00),
 (2, 'Cyber & Electronic Warfare Lab', 2018, 35000000.00),
@@ -45,68 +41,87 @@ INSERT INTO Incubateur (id_incubateur, nom, anneeCreation, budgetAccompagnement)
 (9, 'Aero-Space Intelligence Venture', 2020, 33000000.00),
 (10, 'Autonomous Warfare Foundations', 2022, 48000000.00);
 
--- 4. Table: Projet
--- Contraintes : id_projet PK, id_incubateur FK
+-- 4. Table: Projet (ID DE 1 À 30 UNIQUE)
 INSERT INTO Projet (id_projet, titre, description, objectifFinancier, dateLancement, id_incubateur) VALUES
-(10, 'Drone Essaim - Aegis-X', 'Système autonome d''essaims de micro-drones de reconnaissance tactique.', 1500000.00, '2024-01-15', 1),
-(20, 'Cryptographie Quantique Militaire', 'Algorithmes post-quantiques pour la sécurisation des communications interarmées.', 3000000.00, '2024-03-01', 2),
-(30, 'Exosquelette de Combat - Titan-V1', 'Exosquelette motorisé améliorant l''endurance et la charge des fantassins.', 5000000.00, '2023-06-12', 3),
-(40, 'IA Stratégique - Ares Mind', 'Intelligence artificielle de prédiction des menaces et d''aide à la décision.', 2500000.00, '2024-05-20', 4),
-(50, 'Blindage Intelligent - GrapheneArmor', 'Matériau à base de graphène réactif pour véhicules de combat légers.', 4500000.00, '2023-11-01', 5),
-(60, 'Cyber-Shield National v2', 'Système de détection automatique des cyberattaques étatiques sur infrastructures critiques.', 6000000.00, '2024-02-10', 6),
-(70, 'Laser Anti-Drone - Helios-9', 'Tourelle laser mobile pour la neutralisation de drones en basse altitude.', 8000000.00, '2023-09-15', 7),
-(80, 'Drone Sous-Marin - Neptune-Eye', 'AUV autonome de surveillance des câbles sous-marins de télécommunication.', 3500000.00, '2024-04-05', 8),
-(90, 'Système de Visée Casque - IronVision', 'Casque de réalité augmentée intégrant des flux thermiques et de visée tactique.', 2000000.00, '2023-08-24', 9),
-(100, 'Réseau Radio Maillé - MeshCom-MIL', 'Système de communication tactique décentralisé résistant au brouillage.', 1200000.00, '2024-01-20', 10),
-(110, 'Art de Guerre : Mémoires de l''Ombre', 'Exposition immersive sur l''évolution technologique des conflits modernes.', 50000.00, '2024-06-01', 4),
-(120, 'Fresque Murale : Drones pour la Paix', 'Projet artistique de sensibilisation aux dangers de l''automatisation de l''armement.', 15000.00, '2024-05-15', 4),
-(130, 'Soutien Cyber - Protection des Réfugiés', 'Plateforme de sécurisation des données des réfugiés en zone de guerre.', 500000.00, '2024-02-01', 8),
-(140, 'Démineurs Autonomes - SafeZone', 'Déploiement de robots de déminage dans les anciens théâtres de conflits.', 1000000.00, '2024-03-10', 8);
+-- Section Tech (ID 1 à 10)
+(1, 'Drone Essaim - Aegis-X', 'Système autonome d''essaims de micro-drones de reconnaissance.', 1500000.00, '2024-01-15', 1),
+(2, 'Cryptographie Quantique Militaire', 'Algorithmes de sécurisation des communications interarmées.', 3000000.00, '2024-03-01', 2),
+(3, 'Exosquelette de Combat - Titan-V1', 'Exosquelette motorisé améliorant la charge des fantassins.', 5000000.00, '2023-06-12', 3),
+(4, 'IA Stratégique - Ares Mind', 'Intelligence artificielle de prédiction des menaces tactiques.', 2500000.00, '2024-05-20', 4),
+(5, 'Blindage Intelligent - GrapheneArmor', 'Matériau à base de graphène réactif pour véhicules légers.', 4500000.00, '2023-11-01', 5),
+(6, 'Cyber-Shield National v2', 'Système de détection automatique des cyberattaques étatiques.', 6000000.00, '2024-02-10', 6),
+(7, 'Laser Anti-Drone - Helios-9', 'Tourelle laser mobile pour la neutralisation de drones.', 8000000.00, '2023-09-15', 7),
+(8, 'Drone Sous-Marin - Neptune-Eye', 'AUV autonome de surveillance des câbles sous-marins.', 3500000.00, '2024-04-05', 8),
+(9, 'Système de Visée Casque - IronVision', 'Casque de réalité augmentée à flux thermique intégré.', 2000000.00, '2023-08-24', 9),
+(10, 'Réseau Radio Maillé - MeshCom-MIL', 'Système de communication tactique décentralisé.', 1200000.00, '2024-01-20', 10),
+
+-- Section Art (ID 11 à 20)
+(11, 'Exposition Mémoires de l''Ombre', 'Parcours artistique immersif sur la guerre électronique.', 50000.00, '2024-06-01', 4),
+(12, 'Fresque : Drones pour la Paix', 'Oeuvre picturale dénonçant l''automatisation des conflits.', 15000.00, '2024-05-15', 4),
+(13, 'Symphonie Algorithmique Ares', 'Création sonore générée à partir de flux de données radars.', 20000.00, '2024-02-18', 2),
+(14, 'Sculpture Métallique Shrapnel', 'Art abstrait conçu à partir de débris de blindages testés.', 35000.00, '2023-10-12', 5),
+(15, 'Cyber Art : Code Source Oublié', 'Visualisation esthétique de virus informatiques neutralisés.', 12000.00, '2024-04-01', 6),
+(16, 'Documentaire Holographique Sub-Sea', 'Production vidéo sur la surveillance des abysses.', 75000.00, '2024-05-02', 8),
+(17, 'Design d''Armure : Projet Walkyrie', 'Concept-art et ergonomie visuelle des équipements du futur.', 40000.00, '2023-11-20', 3),
+(18, 'Interface : L''Illusion du Contrôle', 'Galerie de concepts graphiques d''interfaces de tir d''IHM.', 18000.00, '2024-01-10', 9),
+(19, 'Cinématique Laser : Spectre', 'Spectacle de projection laser modulant des fréquences tactiques.', 60000.00, '2023-12-05', 7),
+(20, 'Lumières de l''Essaim', 'Ballet lumineux de drones de loisir reprogrammés en oeuvre visuelle.', 90000.00, '2024-03-12', 1),
+
+-- Section Social (ID 21 à 30)
+(21, 'Soutien Cyber - Réfugiés', 'Plateforme de sécurisation des données des populations déplacées.', 500000.00, '2024-02-01', 8),
+(22, 'Démineurs Autonomes - SafeZone', 'Déploiement de robots civils pour le déminage humanitaire.', 1000000.00, '2024-03-10', 8),
+(23, 'Reconversion Tactique', 'Formation de vétérans blessés aux métiers de la cybersécurité.', 300000.00, '2024-01-11', 3),
+(24, 'Alerte Drone Civile', 'Application citoyenne de signalement de drones en zones de guerre.', 150000.00, '2024-04-20', 10),
+(25, 'Réseau d''Urgence Mesh', 'Déploiement de routeurs radio pour les hôpitaux de campagne.', 250000.00, '2024-02-15', 10),
+(26, 'Énergie Mobile Humanitaire', 'Générateurs tactiques sécurisés pour zones sans électricité.', 400000.00, '2023-09-01', 5),
+(27, 'Éducation Cyber-Défense Jeunes', 'Sensibilisation aux guerres informationnelles et fake news.', 80000.00, '2024-05-01', 6),
+(28, 'Cartographie des Risques Laser', 'Analyse sociale de l''impact environnemental des armes à énergie.', 120000.00, '2023-11-14', 7),
+(29, 'IA Éthique & Droit de la Guerre', 'Think-tank soutenu par IA sur les limites des systèmes autonomes.', 200000.00, '2024-03-22', 4),
+(30, 'Secours Augmenté', 'Don d''exosquelettes légers pour les équipes de secours d''urgence.', 650000.00, '2023-07-19', 3);
 
 -- 5. Table: Projet_Tech
--- Contraintes : id_projet PK et FK (héritage de Projet)
+-- Reçoit uniquement les ID Tech (1 à 10)
 INSERT INTO Projet_Tech (id_projet, typeInnovation) VALUES
-(10, 'Robotique et Essaims Autonomes'),
-(20, 'Cybersécurité Post-Quantique'),
-(30, 'Systèmes d''Augmentation Humaine'),
-(40, 'Intelligence Artificielle Tactique'),
-(50, 'Nanomatériaux et Blindages Réflectifs'),
-(60, 'Cybersécurité Civile et Militaire'),
-(70, 'Armes à Énergie Dirigée'),
-(80, 'Robotique Sous-Marine et Drone'),
-(90, 'Réalité Augmentée et Optronique'),
-(100, 'Télécommunications Résilientes');
+(1, 'Robotique et Essaims Autonomes'),
+(2, 'Cybersécurité Post-Quantique'),
+(3, 'Systèmes d''Augmentation Humaine'),
+(4, 'Intelligence Artificielle Tactique'),
+(5, 'Nanomatériaux et Blindages Réflectifs'),
+(6, 'Cybersécurité Civile et Militaire'),
+(7, 'Armes à Énergie Dirigée'),
+(8, 'Robotique Sous-Marine et Drone'),
+(9, 'Réalité Augmentée et Optronique'),
+(10, 'Télécommunications Résilientes');
 
 -- 6. Table: Projet_Art
--- Contraintes : id_projet PK et FK (héritage de Projet)
+-- Reçoit uniquement les ID Art (11 à 20)
 INSERT INTO Projet_Art (id_projet, mediumPrincipal) VALUES
-(10, 'Modélisation 3D et Simulation Tactique'),
-(20, 'Design Cryptographique Visuel'),
-(30, 'Squelette Industriel Conceptuel'),
-(40, 'Génération Algorithmique Visuelle'),
-(50, 'Sculpture de Matériaux Composites'),
-(60, 'Interface Utilisateur Conceptuelle (UI/UX)'),
-(70, 'Animation Vectorielle Laser'),
-(80, 'Photographie Sous-Marine Documentaire'),
-(110, 'Installation Numérique Interactive'),
-(120, 'Peinture et Art Urbain');
+(11, 'Installation Numérique Interactive'),
+(12, 'Peinture et Art Urbain'),
+(13, 'Composition Sonore et Synthèse Interférentielle'),
+(14, 'Sculpture Industrielle de Seconde Vie'),
+(15, 'Art Algorithmique Statique'),
+(16, 'Production Vidéo Holographique'),
+(17, 'Modélisation 3D Conceptuelle'),
+(18, 'Interface Graphique Éphémère (UI/UX)'),
+(19, 'Art Cinétique Optique Laser'),
+(20, 'Performance Mobile Lumineuse');
 
 -- 7. Table: Projet_Social
--- Contraintes : id_projet PK et FK (héritage de Projet)
+-- Reçoit uniquement les ID Social (21 à 30)
 INSERT INTO Projet_Social (id_projet, region) VALUES
-(10, 'Régions Frontalières Pacifique'),
-(20, 'Hubs de Données Européens'),
-(30, 'Centres de Réhabilitation OTAN'),
-(40, 'Bureaux d''Analyse Stratégique Globale'),
-(50, 'Zones de Conflits Urbains'),
-(60, 'Infrastructures Vitales Nationales'),
-(70, 'Bases de Défense Côtière'),
-(80, 'Espaces Maritimes Internationaux'),
-(130, 'Europe de l''Est'),
-(140, 'Moyen-Orient');
+(21, 'Europe de l''Est'),
+(22, 'Moyen-Orient'),
+(23, 'Régions Atlantiques (Centres de Soins)'),
+(24, 'Zones de Conflits Actives'),
+(25, 'Territoires Isolés Non Connectés'),
+(26, 'Afrique Subsaharienne'),
+(27, 'Écoles et Universités d''Europe'),
+(28, 'Bases de Défense Côtière Pacifique'),
+(29, 'Centres Internationaux d''Arbitrage'),
+(30, 'Zones de Catastrophes Humanitaires');
 
 -- 8. Table: ONG
--- Contraintes : numEnregistrement PK
 INSERT INTO ONG (numEnregistrement, nom, pays) VALUES
 ('ONG-US-2026-01', 'Shield the Brave Foundation', 'United States'),
 ('ONG-FR-2026-02', 'Sécurité et Droits Numériques', 'France'),
@@ -120,63 +135,60 @@ INSERT INTO ONG (numEnregistrement, nom, pays) VALUES
 ('ONG-IL-2026-10', 'Tech For Humanity Israel', 'Israel');
 
 -- 9. Table: Soutient
--- Contraintes : id_projet FK (vers Projet_Social), numEnregistrement FK
+-- Jointure logique sur Projet_Social (ID 21 à 30)
 INSERT INTO Soutient (id_projet, numEnregistrement) VALUES
-(10, 'ONG-US-2026-01'),
-(20, 'ONG-FR-2026-02'),
-(30, 'ONG-US-2026-01'),
-(40, 'ONG-CA-2026-08'),
-(50, 'ONG-PL-2026-06'),
-(60, 'ONG-UA-2026-07'),
-(70, 'ONG-AU-2026-09'),
-(80, 'ONG-IL-2026-10'),
-(130, 'ONG-PL-2026-06'),
-(140, 'ONG-DE-2026-05');
+(21, 'ONG-FR-2026-02'),
+(21, 'ONG-PL-2026-06'),
+(21, 'ONG-UA-2026-07'),
+(22, 'ONG-DE-2026-05'),
+(22, 'ONG-CH-2026-03'),
+(23, 'ONG-US-2026-01'),
+(24, 'ONG-CA-2026-08'),
+(25, 'ONG-UK-2026-04'),
+(26, 'ONG-CH-2026-03'),
+(30, 'ONG-IL-2026-10');
 
 -- 10. Table: Contribution
--- Contraintes : id_contribution PK, id_personne FK (Utilisateur), id_projet FK, montant > 0
+-- Lié aux projets existants (ID 1 à 10 pour l'exemple)
 INSERT INTO Contribution (id_contribution, id_personne, id_projet, date_heure, montant) VALUES
-(501, 101, 10, '2024-01-20 14:30:00', 5000.00),
-(502, 102, 20, '2024-03-05 09:15:00', 12500.00),
-(503, 103, 30, '2024-02-12 18:45:00', 2500.00),
-(504, 104, 40, '2024-05-21 11:00:00', 7500.00),
-(505, 105, 50, '2023-11-15 16:20:00', 15000.00),
-(506, 106, 60, '2024-02-14 22:10:00', 30000.00),
-(507, 107, 70, '2023-10-01 08:00:00', 50000.00),
-(508, 108, 80, '2024-04-10 13:35:00', 2200.00),
-(509, 109, 90, '2023-09-02 10:50:00', 4300.00),
-(510, 110, 100, '2024-01-25 17:05:00', 1800.00);
+(501, 101, 1, '2024-01-20 14:30:00', 5000.00),
+(502, 102, 2, '2024-03-05 09:15:00', 12500.00),
+(503, 103, 3, '2024-02-12 18:45:00', 2500.00),
+(504, 104, 4, '2024-05-21 11:00:00', 7500.00),
+(505, 105, 5, '2023-11-15 16:20:00', 15000.00),
+(506, 106, 6, '2024-02-14 22:10:00', 30000.00),
+(507, 107, 7, '2023-10-01 08:00:00', 50000.00),
+(508, 108, 8, '2024-04-10 13:35:00', 2200.00),
+(509, 109, 9, '2023-09-02 10:50:00', 4300.00),
+(510, 110, 10, '2024-01-25 17:05:00', 1800.00);
 
 -- 11. Table: Avis
--- Contraintes : id_personne FK, id_projet FK, note entre 1 et 5, PK composite
 INSERT INTO Avis (id_personne, id_projet, note, date, commentaire) VALUES
-(101, 10, 4.5, '2024-02-01', 'Excellente maniabilité de l''essaim, temps de réponse optimal.'),
-(102, 20, 5.0, '2024-03-20', 'Indispensable pour la résilience de nos serveurs tactiques face aux attaques quantiques.'),
-(103, 30, 4.0, '2024-03-01', 'L''assistance à la charge lourde réduit considérablement la fatigue sur le terrain.'),
-(104, 40, 4.8, '2024-05-28', 'Les analyses prédictives d''Ares Mind ont un taux de précision impressionnant.'),
-(105, 50, 3.5, '2023-12-01', 'Efficace contre les petits calibres, mais nécessite des tests contre l''artillerie lourde.'),
-(106, 60, 5.0, '2024-03-01', 'Une muraille numérique indispensable pour la protection des réseaux électriques.'),
-(107, 70, 4.2, '2023-10-15', 'Destruction propre et nette des cibles de test. Très prometteur.'),
-(108, 80, 4.7, '2024-04-20', 'Cartographie des fonds marins très précise, détection acoustique sans faille.'),
-(109, 90, 4.0, '2023-09-10', 'La vision thermique superposée change la donne pour le combat de nuit.'),
-(110, 100, 4.9, '2024-02-02', 'Réseau stable même en milieu urbain dense et saturé de contre-mesures.');
+(101, 1, 4.5, '2024-02-01', 'Excellente maniabilité de l''essaim.'),
+(102, 2, 5.0, '2024-03-20', 'Indispensable pour la résilience de nos serveurs tactiques.'),
+(103, 3, 4.0, '2024-03-01', 'L''assistance à la charge lourde réduit la fatigue.'),
+(104, 4, 4.8, '2024-05-28', 'Taux de précision prédictive de premier ordre.'),
+(105, 5, 3.5, '2023-12-01', 'Efficace contre les éclats, léger à porter.'),
+(106, 6, 5.0, '2024-03-01', 'Une muraille numérique indispensable.'),
+(107, 7, 4.2, '2023-10-15', 'Destruction propre des cibles drones d''exercice.'),
+(108, 8, 4.7, '2024-04-20', 'Détection acoustique sous-marine sans faille.'),
+(109, 9, 4.0, '2023-09-10', 'La vision thermique superposée est excellente.'),
+(110, 10, 4.9, '2024-02-02', 'Réseau stable même en milieu fortement brouillé.');
 
 -- 12. Table: Collaboration
--- Contraintes : id_personne FK (Membre), id_projet FK, PK composite
 INSERT INTO Collaboration (id_personne, id_projet, role) VALUES
-(201, 10, 'Ingénieur en Systèmes Embarqués Drone'),
-(202, 20, 'Chercheur en Cryptographie Post-Quantique'),
-(203, 30, 'Spécialiste Biomécanique et Exosquelettes'),
-(204, 40, 'Data Scientist - Modélisation des Menaces'),
-(205, 50, 'Expert en Science des Matériaux Composites'),
-(206, 60, 'Analyste Senior en Cyber-Défense Executive'),
-(207, 70, 'Architecte Systèmes d''Armes Optroniques'),
-(208, 80, 'Pilote d''Essai de Véhicules Sous-Marins Autonomes'),
-(209, 90, 'Développeur Réalité Augmentée et HUD Tactique'),
-(210, 100, 'Ingénieur Télécoms Réseaux Militaires Militarisés');
+(201, 1, 'Ingénieur en Systèmes Embarqués Drone'),
+(202, 2, 'Chercheur en Cryptographie Post-Quantique'),
+(203, 3, 'Spécialiste Biomécanique et Exosquelettes'),
+(204, 4, 'Data Scientist - Modélisation des Menaces'),
+(205, 5, 'Expert en Science des Matériaux Composites'),
+(206, 6, 'Analyste Senior en Cyber-Défense'),
+(207, 7, 'Architecte Systèmes d''Armes Optroniques'),
+(208, 8, 'Pilote d''Essai AUV'),
+(209, 9, 'Développeur Réalité Augmentée HUD'),
+(210, 10, 'Ingénieur Télécoms Réseaux Militaires');
 
 -- 13. Table: Expediteur
--- Contraintes : id_expediteur PK
 INSERT INTO Expediteur (id_expediteur, nom, delaisLivraisonMoyen) VALUES
 (1001, 'Logistique Défense Express', 2.5),
 (1002, 'Tactical Cargo Corp', 4.0),
@@ -190,7 +202,6 @@ INSERT INTO Expediteur (id_expediteur, nom, delaisLivraisonMoyen) VALUES
 (1010, 'Apex Transit Systems', 2.8);
 
 -- 14. Table: Contrepartie
--- Contraintes : id_contrepartie PK, id_contribution UNIQUE FK
 INSERT INTO Contrepartie (id_contrepartie, id_contribution) VALUES
 (301, 501),
 (302, 502),
@@ -204,7 +215,6 @@ INSERT INTO Contrepartie (id_contrepartie, id_contribution) VALUES
 (310, 510);
 
 -- 15. Table: Contrepartie_numerique
--- Contraintes : id_contrepartie PK et FK (héritage)
 INSERT INTO Contrepartie_numerique (id_contrepartie, taille, format) VALUES
 (301, 450.50, 'ZIP/CAD-Model'),
 (302, 12.00, 'PDF/Specification'),
@@ -218,7 +228,6 @@ INSERT INTO Contrepartie_numerique (id_contrepartie, taille, format) VALUES
 (310, 5.50, 'CONFIG/Network');
 
 -- 16. Table: Contrepartie_physique
--- Contraintes : id_contrepartie PK et FK (héritage), id_expediteur FK
 INSERT INTO Contrepartie_physique (id_contrepartie, poidsEstime, fraisLivraison, id_expediteur) VALUES
 (301, 1.20, 15.00, 1001),
 (302, 0.50, 8.50, 1002),
