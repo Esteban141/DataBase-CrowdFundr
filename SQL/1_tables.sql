@@ -29,7 +29,7 @@ CREATE TABLE Projet (
     description TEXT,
     objectifFinancier NUMERIC(15, 2),
     dateLancement DATE,
-    id_incubateur INT REFERENCES Incubateur(id_incubateur)
+    id_incubateur INT REFERENCES Incubateur(id_incubateur) ON DELETE CASCADE
 );
 
 CREATE TABLE Projet_Tech (
