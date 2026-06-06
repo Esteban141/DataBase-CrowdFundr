@@ -1,9 +1,9 @@
---SELECT ALL
+-- SELECT ALL DE CHAQUNE DE NOS TABLES
 
---Personnes
+-- Personnes
 SELECT * FROM Utilisateur;
 SELECT * FROM Membre;
---Projet/ incubateurs 
+-- Projet/ incubateurs 
 SELECT * FROM Incubateur;
 SELECT * FROM Projet;
 SELECT * FROM Projet_Tech;
@@ -23,29 +23,45 @@ SELECT * FROM Contrepartie_numerique;
 SELECT * FROM Contrepartie_physique;
 
 
---SELECT WHERE ID =x sur Utilisateur/Projet/Avis/Projet/Contribution 
---Utilisateur 
-SELECT * FROM Utilisateur 
+
+-- SELECT * DES INFOS CONCERNANT L'USER 101
+-- Contributions
+SELECT * FROM Contribution 
 WHERE id_personne = 101;
 
---Projet
-SELECT * FROM Projet 
-WHERE id_projet = 1;
+-- Contreparties
+SELECT c.* FROM Contrepartie c
+JOIN Contribution con ON c.id_contribution = con.id_contribution
+WHERE con.id_personne = 101;
 
---Contrepartie 
-SELECT * FROM Contrepartie 
-WHERE id_contrepartie = 301;
-
---Avis
+-- Avis
 SELECT * FROM Avis 
-WHERE id_personne = 101 AND id_projet = 1;
+WHERE id_personne = 101;
 
---Contribution
-SELECT * FROM Contribution 
-WHERE id_contribution = 501;
+-- Projets soutenus
+SELECT DISTINCT p.* FROM Projet p
+JOIN Contribution con ON p.id_projet = con.id_projet
+WHERE con.id_personne = 101;
+
+-- Resume global
+SELECT 
+    p.id_projet,
+    p.titre AS titre_projet,
+    con.id_contribution,
+    con.montant AS montant_contrib,
+    con.date_heure AS date_contrib,
+    c.id_contrepartie,
+    a.note AS note_attribuee,
+    a.commentaire AS commentaire_laisse
+FROM Contribution con
+JOIN Projet p ON con.id_projet = p.id_projet
+LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
+LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
+WHERE con.id_personne = 101;
 
 
 -- QUESTIONS / BESOIN 
+
 -- Q1
 SELECT 
     p.id_projet, 
@@ -69,6 +85,7 @@ AND p.id_projet IN (
 )
 GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
+
 -- Q2
 SELECT 
     p.id_projet, 
@@ -88,6 +105,7 @@ WHERE o.nom = 'Digital Resilience Fund'
         AND con.montant > 50.00
   )
 GROUP BY p.id_projet, p.titre;
+
 -- Q3
 SELECT 
     p.id_projet, 
@@ -103,3 +121,4 @@ JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
 WHERE e.nom = 'Logistique Défense Express'
 GROUP BY p.id_projet, p.titre, i.nom
 ORDER BY nb_utilisateurs_transporteur DESC;
+
