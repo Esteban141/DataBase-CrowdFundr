@@ -48,24 +48,50 @@ Cascade automatique :
 
 
 
---DELETE WHERE ID =x sur Utilisateur / Avis / Projet / Contrepartie / Contribution
+--DELETE WHERE ID =x sur Utilisateur / Avis / Projet / Contrepartie / Contribution / Collaboration
+
+-- Suppresionn des collaboration de l'utilisateur 101
+DELETE FROM Collaboration 
+WHERE id_personne = 101;
+
+-- Suppression des avis de la personne 101
+DELETE FROM Avis 
+WHERE id_personne = 101;
+
+-- Suppression des contributions de l'utilisateur 101 (et de toutes ses données ON CASCADE) 
+DELETE FROM Contribution
+WHERE id_personne = 101;
+
+-- Suppresion des contreparties numériques de l'utilisateur 101
+DELETE FROM Contrepartie_numerique cn
+USING Contrepartie c, Contribution con
+WHERE cn.id_contrepartie = c.id_contrepartie
+AND c.id_contribution = con.id_contribution
+AND con.id_personne = 101;
+
+-- Suppresion des contreparties physiques de l'utilisateur 101
+DELETE FROM Contrepartie_physique cp
+USING Contrepartie c, Contribution con
+WHERE cp.id_contrepartie = c.id_contrepartie
+AND c.id_contribution = con.id_contribution
+AND con.id_personne = 101;
+
+-- Suppresion de toutes les contreparites de l'utilisateur 101 (ne supprime rien, si exectuer après les 2 précédentes)
+DELETE FROM Contrepartie c
+USING Contribution con
+WHERE c.id_contribution = con.id_contribution
+AND con.id_personne = 101;
+
+-- Suppression des projets de l'utilisateur 101 
+DELETE FROM Projet p
+USING Collaboration c
+WHERE p.id_projet = c.id_projet
+AND c.id_personne = 101;
 
 -- Suppression de l'utilisateur 101 (et de toutes ses données ON CASCADE) 
 DELETE FROM Utilisateur 
 WHERE id_personne = 101;
 
--- Suppression du projet 1 (et de toutes ses données ON CASCADE) 
-DELETE FROM Projet 
-WHERE id_projet = 1;
 
--- Suppression de la contrepartie 301 (et de toutes ses données ON CASCADE) 
-DELETE FROM Contrepartie 
-WHERE id_contrepartie = 301;
 
--- Suppression de la contribution 501 (et de toutes ses données ON CASCADE) 
-DELETE FROM Contribution
-WHERE id_contribution = 501
 
--- Suppression de l'avis de la personne 101 pour le projet 1
-DELETE FROM Avis 
-WHERE id_personne = 101 AND id_projet = 1;
