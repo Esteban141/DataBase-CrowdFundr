@@ -22,7 +22,7 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 | NdC           |    2    |    0   |    0   |    1    |
 | MCD           |    1    |    1   |    2   |    1    |
 | MLD           |    1    |    1   |    1   |    1    |
-| SQL           |    0    |    2   |    2   |    1    |
+| SQL           |    1    |    2   |    2   |    1    |
 | Python        |    0    |    0   |    0   |    0    |
 | Total         |    0    |    0   |    0   |    0    |
 

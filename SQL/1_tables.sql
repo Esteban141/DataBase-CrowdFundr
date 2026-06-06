@@ -1,3 +1,5 @@
+-- CREATE TABLE DE NOTRE BD
+
 CREATE TABLE Utilisateur (
     id_personne INT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
@@ -59,15 +61,15 @@ CREATE TABLE Soutient (
 
 CREATE TABLE Contribution (
     id_contribution INT PRIMARY KEY,
-    id_personne INT REFERENCES Utilisateur(id_personne),
-    id_projet INT REFERENCES Projet(id_projet),
+    id_personne INT REFERENCES Utilisateur(id_personne) ON DELETE CASCADE,
+    id_projet INT REFERENCES Projet(id_projet) ON DELETE CASCADE,
     date_heure TIMESTAMP NOT NULL,
     montant NUMERIC(15, 2) NOT NULL CHECK (montant > 0)
 );
 
 CREATE TABLE Avis (
-    id_personne INT REFERENCES Utilisateur(id_personne),
-    id_projet INT REFERENCES Projet(id_projet),
+    id_personne INT REFERENCES Utilisateur(id_personne) ON DELETE CASCADE,
+    id_projet INT REFERENCES Projet(id_projet) ON DELETE CASCADE,
     note FLOAT CHECK (note >= 1 AND note <= 5),
     date DATE,
     commentaire TEXT,
@@ -75,8 +77,8 @@ CREATE TABLE Avis (
 );
 
 CREATE TABLE Collaboration (
-    id_personne INT REFERENCES Membre(id_personne),
-    id_projet INT REFERENCES Projet(id_projet),
+    id_personne INT REFERENCES Membre(id_personne) ON DELETE CASCADE,
+    id_projet INT REFERENCES Projet(id_projet) ON DELETE CASCADE,
     role VARCHAR(100),
     PRIMARY KEY (id_personne, id_projet)
 );
@@ -89,7 +91,7 @@ CREATE TABLE Expediteur (
 
 CREATE TABLE Contrepartie (
     id_contrepartie INT PRIMARY KEY,
-    id_contribution INT UNIQUE NOT NULL REFERENCES Contribution(id_contribution)
+    id_contribution INT UNIQUE NOT NULL REFERENCES Contribution(id_contribution) ON DELETE CASCADE
 );
 
 CREATE TABLE Contrepartie_numerique (
@@ -102,7 +104,5 @@ CREATE TABLE Contrepartie_physique (
     id_contrepartie INT PRIMARY KEY REFERENCES Contrepartie(id_contrepartie) ON DELETE CASCADE,
     poidsEstime NUMERIC(10, 2),
     fraisLivraison NUMERIC(10, 2),
-    id_expediteur INT NOT NULL REFERENCES Expediteur(id_expediteur)
+    id_expediteur INT NOT NULL REFERENCES Expediteur(id_expediteur) ON DELETE CASCADE
 );
-
-

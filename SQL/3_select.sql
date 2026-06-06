@@ -1,21 +1,25 @@
--- SELECT ALL DE CHAQUNE DE NOS TABLES
+-- SELECT ALL SUR CHACUNE DE NOS TABLES
 
 -- Personnes
 SELECT * FROM Utilisateur;
 SELECT * FROM Membre;
+
 -- Projet/ incubateurs 
 SELECT * FROM Incubateur;
 SELECT * FROM Projet;
 SELECT * FROM Projet_Tech;
 SELECT * FROM Projet_Art;
 SELECT * FROM Projet_Social;
+
 -- ONG et Interventions
 SELECT * FROM ONG;
 SELECT * FROM Soutient;
 SELECT * FROM Collaboration;
+
 -- Engagement des utilisateurs
 SELECT * FROM Contribution;
 SELECT * FROM Avis;
+
 -- Contreparties et Logistique
 SELECT * FROM Expediteur;
 SELECT * FROM Contrepartie;
@@ -25,6 +29,7 @@ SELECT * FROM Contrepartie_physique;
 
 
 -- SELECT * DES INFOS CONCERNANT L'USER 101
+
 -- Contributions
 SELECT * FROM Contribution 
 WHERE id_personne = 101;
@@ -58,6 +63,7 @@ JOIN Projet p ON con.id_projet = p.id_projet
 LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
 LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
 WHERE con.id_personne = 101;
+
 
 
 -- QUESTIONS / BESOIN 
