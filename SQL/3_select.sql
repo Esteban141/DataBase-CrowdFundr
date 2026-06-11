@@ -77,14 +77,19 @@ SELECT
 FROM Projet p
 JOIN Projet_Art pa ON p.id_projet = pa.id_projet
 JOIN Contribution c ON p.id_projet = c.id_projet
-JOIN Collaboration col1 ON p.id_projet = col1.id_projet
-JOIN Membre m_gomez ON col1.id_personne = m_gomez.id_personne 
-    ON m_gomez.nom = 'Gomez' 
-    ON m_gomez.prenom = 'Carlos'
-JOIN Collaboration col2 ON p.id_projet = col2.id_projet
-JOIN Membre m_novak ON col2.id_personne = m_novak.id_personne 
-    ON m_novak.nom = 'Novak' 
-    ON m_novak.prenom = 'Jan'
+JOIN (
+    SELECT col.id_projet 
+    FROM Collaboration col
+    JOIN Membre m ON col.id_personne = m.id_personne
+    WHERE (m.nom, m.prenom) = ('Gomez', 'Carlos')
+) gomez ON p.id_projet = gomez.id_projet
+JOIN (
+    SELECT col.id_projet 
+    FROM Collaboration col
+    JOIN Membre m ON col.id_personne = m.id_personne
+    WHERE (m.nom, m.prenom) = ('Novak', 'Jan')
+) novak ON p.id_projet = novak.id_projet
+
 GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
 
@@ -96,12 +101,17 @@ SELECT
 FROM Projet p
 JOIN Projet_Social ps ON p.id_projet = ps.id_projet
 JOIN Soutient s ON p.id_projet = s.id_projet
-JOIN ONG o ON s.numEnregistrement = o.numEnregistrement 
-    ON o.nom = 'Digital Resilience Fund'
+JOIN (
+    SELECT numEnregistrement 
+    FROM ONG 
+    WHERE nom = 'Digital Resilience Fund'
+) o ON s.numEnregistrement = o.numEnregistrement
 JOIN Avis a ON p.id_projet = a.id_projet
-JOIN Contribution con ON p.id_projet = con.id_projet 
-    ON a.id_personne = con.id_personne 
-    ON con.montant > 50.00
+JOIN (
+    SELECT id_projet, id_personne 
+    FROM Contribution 
+    WHERE montant > 50.00
+) con ON (p.id_projet, a.id_personne) = (con.id_projet, con.id_personne)
 GROUP BY p.id_projet, p.titre;
 
 -- Q3
