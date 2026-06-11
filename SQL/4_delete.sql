@@ -84,7 +84,7 @@ AND con.id_personne = 101;
 
 -- Suppression des projets de l'utilisateur 101 
 DELETE FROM Projet
-USING Collaboration c
+USING Contribution c
 WHERE Projet.id_projet = c.id_projet
 AND c.id_personne = 101;
 
