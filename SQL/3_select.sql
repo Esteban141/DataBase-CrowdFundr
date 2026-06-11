@@ -50,20 +50,34 @@ WHERE con.id_personne = 101;
 
 -- Resume global
 SELECT 
-    p.id_projet,
+    u.id_personne, 
+    u.nom AS nom_utilisateur, 
+    u.pseudo, 
+    u.mail, 
+    u.dateNaissance,
+    p.id_projet, 
     p.titre AS titre_projet,
-    con.id_contribution,
-    con.montant AS montant_contrib,
+    con.id_contribution, 
+    con.montant AS montant_contrib, 
     con.date_heure AS date_contrib,
     c.id_contrepartie,
-    a.note AS note_attribuee,
+    cn.format AS format_numerique, 
+    cn.taille AS taille_numerique_mo,
+    cp.poidsEstime AS poids_physique_kg, 
+    cp.fraisLivraison, 
+    e.nom AS nom_expediteur,
+    a.note AS note_attribuee, 
+    a.date AS date_avis, 
     a.commentaire AS commentaire_laisse
-FROM Contribution con
-JOIN Projet p ON con.id_projet = p.id_projet
+FROM Utilisateur u
+LEFT JOIN Contribution con ON u.id_personne = con.id_personne
+LEFT JOIN Projet p ON con.id_projet = p.id_projet
 LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
-LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
-WHERE con.id_personne = 101;
-
+LEFT JOIN Contrepartie_numerique cn ON c.id_contrepartie = cn.id_contrepartie
+LEFT JOIN Contrepartie_physique cp ON c.id_contrepartie = cp.id_contrepartie
+LEFT JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
+LEFT JOIN Avis a ON u.id_personne = a.id_personne AND p.id_projet = a.id_projet
+WHERE u.id_personne = 101;
 
 
 -- QUESTIONS / BESOIN 
