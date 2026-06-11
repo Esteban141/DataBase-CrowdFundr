@@ -63,29 +63,29 @@ DELETE FROM Contribution
 WHERE id_personne = 101;
 
 -- Suppresion des contreparties numériques de l'utilisateur 101
-DELETE FROM Contrepartie_numerique cn
+DELETE FROM Contrepartie_numerique
 USING Contrepartie c, Contribution con
-WHERE cn.id_contrepartie = c.id_contrepartie
+WHERE Contrepartie_numerique.id_contrepartie = c.id_contrepartie
 AND c.id_contribution = con.id_contribution
 AND con.id_personne = 101;
 
 -- Suppresion des contreparties physiques de l'utilisateur 101
-DELETE FROM Contrepartie_physique cp
+DELETE FROM Contrepartie_physique
 USING Contrepartie c, Contribution con
-WHERE cp.id_contrepartie = c.id_contrepartie
+WHERE Contrepartie_physique.id_contrepartie = c.id_contrepartie
 AND c.id_contribution = con.id_contribution
 AND con.id_personne = 101;
 
 -- Suppresion de toutes les contreparites de l'utilisateur 101 (ne supprime rien, si exectuer après les 2 précédentes)
-DELETE FROM Contrepartie c
+DELETE FROM Contrepartie
 USING Contribution con
-WHERE c.id_contribution = con.id_contribution
+WHERE Contrepartie.id_contribution = con.id_contribution
 AND con.id_personne = 101;
 
 -- Suppression des projets de l'utilisateur 101 
-DELETE FROM Projet p
+DELETE FROM Projet
 USING Collaboration c
-WHERE p.id_projet = c.id_projet
+WHERE Projet.id_projet = c.id_projet
 AND c.id_personne = 101;
 
 -- Suppression de l'utilisateur 101 (et de toutes ses données ON CASCADE) 
