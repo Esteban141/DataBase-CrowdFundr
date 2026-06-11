@@ -50,68 +50,66 @@ WHERE con.id_personne = 101;
 
 -- Resume global
 SELECT 
-    p.id_projet,
+    u.id_personne, 
+    u.nom AS nom_utilisateur, 
+    u.pseudo, 
+    u.mail, 
+    u.dateNaissance,
+    p.id_projet, 
     p.titre AS titre_projet,
-    con.id_contribution,
-    con.montant AS montant_contrib,
+    con.id_contribution, 
+    con.montant AS montant_contrib, 
     con.date_heure AS date_contrib,
     c.id_contrepartie,
-    a.note AS note_attribuee,
+    cn.format AS format_numerique, 
+    cn.taille AS taille_numerique_mo,
+    cp.poidsEstime AS poids_physique_kg, 
+    cp.fraisLivraison, 
+    e.nom AS nom_expediteur,
+    a.note AS note_attribuee, 
+    a.date AS date_avis, 
     a.commentaire AS commentaire_laisse
-FROM Contribution con
-JOIN Projet p ON con.id_projet = p.id_projet
+FROM Utilisateur u
+LEFT JOIN Contribution con ON u.id_personne = con.id_personne
+LEFT JOIN Projet p ON con.id_projet = p.id_projet
 LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
-LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
-WHERE con.id_personne = 101;
-
+LEFT JOIN Contrepartie_numerique cn ON c.id_contrepartie = cn.id_contrepartie
+LEFT JOIN Contrepartie_physique cp ON c.id_contrepartie = cp.id_contrepartie
+LEFT JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
+LEFT JOIN Avis a ON u.id_personne = a.id_personne AND p.id_projet = a.id_projet
+WHERE u.id_personne = 101;
 
 
 -- QUESTIONS / BESOIN 
 
 -- Q1
-SELECT     
-    p.id_projet,     
-    p.titre,     
-    p.objectifFinancier,     
+SELECT         
+    p.id_projet,         
+    p.titre,         
+    p.objectifFinancier,         
     SUM(c.montant) AS total_recolte
 FROM Projet p
 JOIN Projet_Art pa ON p.id_projet = pa.id_projet
 JOIN Contribution c ON p.id_projet = c.id_projet
-JOIN (
-    SELECT col.id_projet 
-    FROM Collaboration col
-    JOIN Membre m ON col.id_personne = m.id_personne
-    WHERE (m.nom, m.prenom) = ('Gomez', 'Carlos')
-) gomez ON p.id_projet = gomez.id_projet
-JOIN (
-    SELECT col.id_projet 
-    FROM Collaboration col
-    JOIN Membre m ON col.id_personne = m.id_personne
-    WHERE (m.nom, m.prenom) = ('Novak', 'Jan')
-) novak ON p.id_projet = novak.id_projet
-
+JOIN Collaboration col1 ON p.id_projet = col1.id_projet
+JOIN Membre m1 ON (m1.id_personne, m1.nom, m1.prenom) = (col1.id_personne, 'Gomez', 'Carlos')
+JOIN Collaboration col2 ON p.id_projet = col2.id_projet
+JOIN Membre m2 ON (m2.id_personne, m2.nom, m2.prenom) = (col2.id_personne, 'Novak', 'Jan')
 GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
 
 -- Q2
-SELECT     
-    p.id_projet,     
-    p.titre,     
+SELECT         
+    p.id_projet,         
+    p.titre,         
     ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
 FROM Projet p
 JOIN Projet_Social ps ON p.id_projet = ps.id_projet
 JOIN Soutient s ON p.id_projet = s.id_projet
-JOIN (
-    SELECT numEnregistrement 
-    FROM ONG 
-    WHERE nom = 'Digital Resilience Fund'
-) o ON s.numEnregistrement = o.numEnregistrement
+JOIN ONG o ON (o.numEnregistrement, o.nom) = (s.numEnregistrement, 'Digital Resilience Fund')
 JOIN Avis a ON p.id_projet = a.id_projet
-JOIN (
-    SELECT id_projet, id_personne 
-    FROM Contribution 
-    WHERE montant > 50.00
-) con ON (p.id_projet, a.id_personne) = (con.id_projet, con.id_personne)
+JOIN Contribution con ON (con.id_projet, con.id_personne) = (a.id_projet, a.id_personne)
+WHERE con.montant > 50.00
 GROUP BY p.id_projet, p.titre;
 
 -- Q3
