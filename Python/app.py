@@ -1,43 +1,9 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 import os
 import sys
 from getpass import getpass
+import psycopg2
 
-# Auto-installation de psycopg2-binary si absent (compatible macOS, Windows, Linux)
-try:
-    import psycopg2
-    from psycopg2 import OperationalError
-except ImportError:
-    print("Le module 'psycopg2' requis pour se connecter à PostgreSQL n'est pas installé.")
-    print("Tentative d'installation automatique de 'psycopg2-binary'...")
-    installed = False
-    # Essais successifs de différentes méthodes d'installation
-    commands = [
-        [sys.executable, "-m", "pip", "install", "psycopg2-binary"],
-        [sys.executable, "-m", "pip", "install", "--user", "psycopg2-binary"],
-        [sys.executable, "-m", "pip", "install", "psycopg2-binary", "--break-system-packages"]
-    ]
-    for cmd in commands:
-        try:
-            import subprocess
-            subprocess.check_call(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            import psycopg2
-            from psycopg2 import OperationalError
-            installed = True
-            print("✓ Module 'psycopg2' installé avec succès !\n")
-            break
-        except Exception:
-            continue
-
-    if not installed:
-        print("❌ Échec de l'installation automatique.")
-        print("Veuillez installer psycopg2 manuellement via la commande suivante dans votre terminal :")
-        print("   pip install psycopg2-binary")
-        sys.exit(1)
-
-# Code couleurs ANSI pour le terminal
+# Code couleurs pour le terminal
 BLUE = "\033[94m"
 GREEN = "\033[92m"
 YELLOW = "\033[93m"
@@ -57,12 +23,10 @@ DEFAULT_DB_CONFIG = {
 }
 
 def print_banner():
-    banner = f"""
-{BLUE}{BOLD}=============================================================
-      🚀 PLATFORME COLLABORATIVE - SYSTEME DE REQUÊTES 🚀
-============================================================={RESET}
-"""
-    print(banner)
+    print(f"""{BLUE}{BOLD}=============================================================
+                                    PLATFORME COLLABORATIVE
+            ============================================================={RESET}
+            """)
 
 def print_table(headers, rows):
     """Affiche les résultats d'une requête sous forme de tableau propre."""
@@ -70,7 +34,7 @@ def print_table(headers, rows):
         print(f"\n{YELLOW}Aucun résultat trouvé.{RESET}\n")
         return
     
-    # Conversion de toutes les cellules en chaînes
+    # Conversion de toutes les cellules en str
     str_rows = [[str(cell) if cell is not None else "NULL" for cell in row] for row in rows]
     
     # Calcul de la largeur de chaque colonne
@@ -108,20 +72,6 @@ def test_connection(config):
     except OperationalError:
         return None
 
-def show_ssh_instructions():
-    print(f"""
-{YELLOW}{BOLD}💡 COMMENT CRÉER UN TUNNEL SSH ?{RESET}
-Si vous n'êtes pas sur le réseau de l'UTC ou connecté à leur VPN,
-le serveur {BOLD}tuxa.sme.utc{RESET} n'est pas accessible directement.
-
-Ouvrez un autre terminal et exécutez la commande suivante :
-    {GREEN}ssh -L 5432:tuxa.sme.utc:5432 {DEFAULT_DB_CONFIG['user']}@tuxa.sme.utc{RESET}
-
-Entrez votre mot de passe lorsque demandé. 
-Laissez ce terminal ouvert, puis relancez cette application en choisissant
-de vous connecter sur {BOLD}localhost{RESET}.
-""")
-
 def get_connection():
     """Gère la connexion initiale avec fallback et configuration manuelle."""
     config = DEFAULT_DB_CONFIG.copy()
@@ -131,61 +81,18 @@ def get_connection():
     
     conn = test_connection(config)
     if conn:
-        print(f"{GREEN}✓ Connexion réussie à {config['host']} !{RESET}")
+        print(f"{GREEN}Connexion réussie à {config['host']} !{RESET}")
         return conn
         
-    print(f"{RED}✗ Échec de la connexion directe à {config['host']}.{RESET}")
-    print(f"Tentative de connexion via tunnel SSH (localhost:5432)...")
+    print(f"{RED}Échec de la connexion directe à {config['host']}.{RESET}")
     
     config["host"] = "localhost"
     conn = test_connection(config)
     if conn:
-        print(f"{GREEN}✓ Connexion réussie via le tunnel SSH (localhost) !{RESET}")
+        print(f"{GREEN}Connexion réussie via le tunnel SSH (localhost) !{RESET}")
         return conn
         
-    print(f"{RED}✗ Échec de la connexion via localhost.{RESET}")
-    
-    # Menu de secours en cas d'échec
-    while True:
-        print("\nQue souhaitez-vous faire ?")
-        print("1. Saisir des paramètres de connexion personnalisés")
-        print("2. Voir les instructions pour le tunnel SSH")
-        print("3. Réessayer avec les paramètres par défaut (direct/tunnel)")
-        print("4. Quitter")
-        
-        choix = input(f"{BOLD}Option > {RESET}").strip()
-        if choix == "1":
-            custom_config = {}
-            custom_config["host"] = input(f"Hôte [{config['host']}]: ").strip() or config["host"]
-            custom_config["port"] = input(f"Port [{config['port']}]: ").strip() or config["port"]
-            custom_config["database"] = input(f"Base de données [{config['database']}]: ").strip() or config["database"]
-            custom_config["user"] = input(f"Utilisateur [{config['user']}]: ").strip() or config["user"]
-            custom_config["password"] = getpass("Mot de passe: ") or config["password"]
-            
-            print("Connexion en cours...")
-            conn = test_connection(custom_config)
-            if conn:
-                print(f"{GREEN}✓ Connexion réussie !{RESET}")
-                return conn
-            else:
-                print(f"{RED}✗ Échec de la connexion avec ces paramètres.{RESET}")
-        elif choix == "2":
-            show_ssh_instructions()
-        elif choix == "3":
-            config = DEFAULT_DB_CONFIG.copy()
-            conn = test_connection(config)
-            if conn:
-                return conn
-            config["host"] = "localhost"
-            conn = test_connection(config)
-            if conn:
-                return conn
-            print(f"{RED}✗ Échec de la connexion.{RESET}")
-        elif choix == "4":
-            print("Au revoir !")
-            sys.exit(0)
-        else:
-            print(f"{RED}Option invalide.{RESET}")
+    print(f"{RED}Échec de la connexion via localhost.{RESET}")
 
 def execute_query(conn, sql, params=None):
     """Exécute une requête SQL et retourne les en-têtes et les lignes."""
@@ -351,11 +258,9 @@ def menu_utilisateur(conn):
     # Vérification de l'utilisateur
     headers, rows = execute_query(conn, "SELECT nom, pseudo FROM Utilisateur WHERE id_personne = %s;", (user_id,))
     if rows and not isinstance(rows[0][0], str) and "Erreur" in headers[0]:
-        # Erreur lors de l'exécution
         print(f"{RED}Erreur lors de la vérification de l'utilisateur.{RESET}")
     elif not rows:
-        print(f"\n{YELLOW}⚠️  L'utilisateur {user_id} n'a pas été trouvé dans la table Utilisateur.{RESET}")
-        print("Vous pouvez quand même essayer de requêter ses données fictives.")
+        print(f"\n{YELLOW}L'utilisateur {user_id} n'a pas été trouvé dans la table Utilisateur.{RESET}")
         username = f"Utilisateur {user_id}"
     else:
         username = f"{rows[0][0]} ({rows[0][1]})"
@@ -443,14 +348,14 @@ def main():
             print(f"2. {GREEN}{BOLD}Utilisateur{RESET}")
             print("3. Quitter")
             
-            choix = input(f"\n{BOLD}Option Rôle > {RESET}").strip()
+            choix = input(f"\n{BOLD}Rôle > {RESET}").strip()
             
             if choix == "1":
                 menu_admin(conn)
             elif choix == "2":
                 menu_utilisateur(conn)
             elif choix == "3":
-                print("\nMerci d'avoir utilisé l'application. Au revoir !")
+                print("\nAu revoir !")
                 break
             else:
                 print(f"{RED}Choix invalide. Veuillez saisir 1, 2 ou 3.{RESET}")
