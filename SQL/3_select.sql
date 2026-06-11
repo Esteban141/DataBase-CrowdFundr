@@ -108,39 +108,32 @@ GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
 
 -- Q2
-SELECT     
-    p.id_projet,     
-    p.titre,     
+SELECT         
+    p.id_projet,         
+    p.titre,         
+    p.objectifFinancier,         
+    SUM(c.montant) AS total_recolte
+FROM Projet p
+JOIN Projet_Art pa ON p.id_projet = pa.id_projet
+JOIN Contribution c ON p.id_projet = c.id_projet
+JOIN Collaboration col1 ON p.id_projet = col1.id_projet
+JOIN Membre m1 ON (m1.id_personne, m1.nom, m1.prenom) = (col1.id_personne, 'Gomez', 'Carlos')
+JOIN Collaboration col2 ON p.id_projet = col2.id_projet
+JOIN Membre m2 ON (m2.id_personne, m2.nom, m2.prenom) = (col2.id_personne, 'Novak', 'Jan')
+GROUP BY p.id_projet, p.titre, p.objectifFinancier
+HAVING SUM(c.montant) > p.objectifFinancier;
+
+-- Q3
+SELECT         
+    p.id_projet,         
+    p.titre,         
     ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
 FROM Projet p
 JOIN Projet_Social ps ON p.id_projet = ps.id_projet
 JOIN Soutient s ON p.id_projet = s.id_projet
-JOIN (
-    SELECT numEnregistrement 
-    FROM ONG 
-    WHERE nom = 'Digital Resilience Fund'
-) o ON s.numEnregistrement = o.numEnregistrement
+JOIN ONG o ON (o.numEnregistrement, o.nom) = (s.numEnregistrement, 'Digital Resilience Fund')
 JOIN Avis a ON p.id_projet = a.id_projet
-JOIN (
-    SELECT id_projet, id_personne 
-    FROM Contribution 
-    WHERE montant > 50.00
-) con ON (p.id_projet, a.id_personne) = (con.id_projet, con.id_personne)
+JOIN Contribution con ON (con.id_projet, con.id_personne) = (a.id_projet, a.id_personne)
+WHERE con.montant > 50.00
 GROUP BY p.id_projet, p.titre;
-
--- Q3
-SELECT 
-    p.id_projet, 
-    p.titre, 
-    i.nom AS nom_incubateur, 
-    COUNT(DISTINCT con.id_personne) AS nb_utilisateurs_transporteur
-FROM Projet p
-JOIN Incubateur i ON p.id_incubateur = i.id_incubateur
-JOIN Contribution con ON p.id_projet = con.id_projet
-JOIN Contrepartie c ON con.id_contribution = c.id_contribution
-JOIN Contrepartie_physique cp ON c.id_contrepartie = cp.id_contrepartie
-JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
-WHERE e.nom = 'Logistique Défense Express'
-GROUP BY p.id_projet, p.titre, i.nom
-ORDER BY nb_utilisateurs_transporteur DESC;
 
