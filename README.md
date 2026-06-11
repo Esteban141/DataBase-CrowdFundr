@@ -23,8 +23,8 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 | MCD           |    1    |    1   |    2   |    1    |
 | MLD           |    1    |    1   |    1   |    1    |
 | SQL           |    1    |    2   |    2   |    1    |
-| Python        |    0    |    0   |    0   |    0    |
-| Total         |    0    |    0   |    0   |    0    |
+| Python        |    0    |    1   |    0   |    1    |
+| Total         |    5    |    5   |    5   |    5    |
 
 ---
 
