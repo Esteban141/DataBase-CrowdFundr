@@ -83,31 +83,6 @@ WHERE u.id_personne = 101;
 -- QUESTIONS / BESOIN 
 
 -- Q1
-SELECT     
-    p.id_projet,     
-    p.titre,     
-    p.objectifFinancier,     
-    SUM(c.montant) AS total_recolte
-FROM Projet p
-JOIN Projet_Art pa ON p.id_projet = pa.id_projet
-JOIN Contribution c ON p.id_projet = c.id_projet
-JOIN (
-    SELECT col.id_projet 
-    FROM Collaboration col
-    JOIN Membre m ON col.id_personne = m.id_personne
-    WHERE (m.nom, m.prenom) = ('Gomez', 'Carlos')
-) gomez ON p.id_projet = gomez.id_projet
-JOIN (
-    SELECT col.id_projet 
-    FROM Collaboration col
-    JOIN Membre m ON col.id_personne = m.id_personne
-    WHERE (m.nom, m.prenom) = ('Novak', 'Jan')
-) novak ON p.id_projet = novak.id_projet
-
-GROUP BY p.id_projet, p.titre, p.objectifFinancier
-HAVING SUM(c.montant) > p.objectifFinancier;
-
--- Q2
 SELECT         
     p.id_projet,         
     p.titre,         
@@ -122,6 +97,20 @@ JOIN Collaboration col2 ON p.id_projet = col2.id_projet
 JOIN Membre m2 ON (m2.id_personne, m2.nom, m2.prenom) = (col2.id_personne, 'Novak', 'Jan')
 GROUP BY p.id_projet, p.titre, p.objectifFinancier
 HAVING SUM(c.montant) > p.objectifFinancier;
+
+-- Q2
+SELECT         
+    p.id_projet,         
+    p.titre,         
+    ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
+FROM Projet p
+JOIN Projet_Social ps ON p.id_projet = ps.id_projet
+JOIN Soutient s ON p.id_projet = s.id_projet
+JOIN ONG o ON (o.numEnregistrement, o.nom) = (s.numEnregistrement, 'Digital Resilience Fund')
+JOIN Avis a ON p.id_projet = a.id_projet
+JOIN Contribution con ON (con.id_projet, con.id_personne) = (a.id_projet, a.id_personne)
+WHERE con.montant > 50.00
+GROUP BY p.id_projet, p.titre;
 
 -- Q3
 SELECT         
