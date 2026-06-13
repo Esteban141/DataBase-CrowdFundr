@@ -1,17 +1,5 @@
-import os
 import sys
-from getpass import getpass
 import psycopg2
-
-# Code couleurs pour le terminal
-BLUE = "\033[94m"
-GREEN = "\033[92m"
-YELLOW = "\033[93m"
-RED = "\033[91m"
-CYAN = "\033[96m"
-BOLD = "\033[1m"
-UNDERLINE = "\033[4m"
-RESET = "\033[0m"
 
 # Configuration par défaut
 DEFAULT_DB_CONFIG = {
@@ -23,44 +11,39 @@ DEFAULT_DB_CONFIG = {
 }
 
 def print_banner():
-    print(f"""{BLUE}{BOLD}=============================================================
+    print("""
+=============================================================
                                     PLATFORME COLLABORATIVE
-            ============================================================={RESET}
-            """)
+=============================================================
+    """)
 
 def print_table(headers, rows):
     """Affiche les résultats d'une requête sous forme de tableau propre."""
     if not rows:
-        print(f"\n{YELLOW}Aucun résultat trouvé.{RESET}\n")
+        print("\nAucun résultat trouvé.\n")
         return
     
     # Conversion de toutes les cellules en str
     str_rows = [[str(cell) if cell is not None else "NULL" for cell in row] for row in rows]
     
     # Calcul de la largeur de chaque colonne
-    widths = []
-    for i, h in enumerate(headers):
-        max_len = len(h)
-        for row in str_rows:
-            if len(row[i]) > max_len:
-                max_len = len(row[i])
-        widths.append(max_len)
+    widths = [max(len(h), max(len(row[i]) for row in str_rows)) for i, h in enumerate(headers)]
     
     # Lignes de séparation et en-tête
     border = "+" + "+".join("-" * (w + 2) for w in widths) + "+"
-    print(f"\n{CYAN}{border}{RESET}")
-    print(f"{CYAN}|{RESET} " + f" {CYAN}|{RESET} ".join(f"{BOLD}{h.ljust(widths[i])}{RESET}" for i, h in enumerate(headers)) + f" {CYAN}|{RESET}")
-    print(f"{CYAN}{border}{RESET}")
+    print(f"\n{border}")
+    print("| " + " | ".join(h.ljust(widths[i]) for i, h in enumerate(headers)) + " |")
+    print(border)
     
     # Contenu
     for row in str_rows:
-        print(f"{CYAN}|{RESET} " + f" {CYAN}|{RESET} ".join(row[i].ljust(widths[i]) for i in range(len(row))) + f" {CYAN}|{RESET}")
-    print(f"{CYAN}{border}{RESET}\n")
+        print("| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(row))) + " |")
+    print(f"{border}\n")
 
 def test_connection(config):
     """Teste la connexion avec la configuration fournie."""
     try:
-        conn = psycopg2.connect(
+        return psycopg2.connect(
             host=config["host"],
             port=config["port"],
             database=config["database"],
@@ -68,31 +51,31 @@ def test_connection(config):
             password=config["password"],
             connect_timeout=3
         )
-        return conn
-    except OperationalError:
+    except psycopg2.OperationalError:
         return None
 
 def get_connection():
-    """Gère la connexion initiale avec fallback et configuration manuelle."""
+    """Gère la connexion initiale avec fallback."""
     config = DEFAULT_DB_CONFIG.copy()
     
     print(f"Connexion au serveur de base de données...")
-    print(f"Tentative de connexion directe à {BOLD}{config['host']}:{config['port']}{RESET}...")
+    print(f"Tentative de connexion directe à {config['host']}:{config['port']}...")
     
     conn = test_connection(config)
     if conn:
-        print(f"{GREEN}Connexion réussie à {config['host']} !{RESET}")
+        print(f"Connexion réussie à {config['host']} !")
         return conn
         
-    print(f"{RED}Échec de la connexion directe à {config['host']}.{RESET}")
+    print(f"Échec de la connexion directe à {config['host']}.")
     
     config["host"] = "localhost"
     conn = test_connection(config)
     if conn:
-        print(f"{GREEN}Connexion réussie via le tunnel SSH (localhost) !{RESET}")
+        print("Connexion réussie via le tunnel SSH (localhost) !")
         return conn
         
-    print(f"{RED}Échec de la connexion via localhost.{RESET}")
+    print("Échec de la connexion via localhost.")
+    return None
 
 def execute_query(conn, sql, params=None):
     """Exécute une requête SQL et retourne les en-têtes et les lignes."""
@@ -119,7 +102,7 @@ def menu_admin(conn):
     ]
     
     while True:
-        print(f"\n{BLUE}{BOLD}--- MENU ADMINISTRATEUR ---{RESET}")
+        print("\n--- MENU ADMINISTRATEUR ---")
         print("1. Afficher le contenu d'une table (SELECT * FROM ...)")
         print("2. Q1 : Projets artistiques de Carlos Gomez et Jan Novak ayant dépassé leur objectif")
         print("3. Q2 : Moyenne des notes (Projets Sociaux de 'Digital Resilience Fund' avec contributions > 50€)")
@@ -127,14 +110,14 @@ def menu_admin(conn):
         print("5. Exécuter une requête SQL personnalisée libre")
         print("6. Retour au menu principal")
         
-        choix = input(f"\n{BOLD}Option Admin > {RESET}").strip()
+        choix = input("\nOption Admin > ").strip()
         
         if choix == "1":
             print("\nChoisissez une table :")
             for idx, table in enumerate(tables, 1):
                 print(f"{idx:2d}. {table}")
             
-            t_choix = input(f"\n{BOLD}Table (nom ou numéro) > {RESET}").strip()
+            t_choix = input("\nTable (nom ou numéro) > ").strip()
             table_name = None
             if t_choix.isdigit():
                 num = int(t_choix)
@@ -144,47 +127,35 @@ def menu_admin(conn):
                 table_name = t_choix
                 
             if table_name:
-                print(f"\nExécution de: {YELLOW}SELECT * FROM {table_name};{RESET}")
+                print(f"\nExécution de: SELECT * FROM {table_name};")
                 headers, rows = execute_query(conn, f"SELECT * FROM {table_name};")
                 print_table(headers, rows)
             else:
-                print(f"{RED}Table invalide.{RESET}")
+                print("Table invalide.")
                 
         elif choix == "2":
             sql = """
-            SELECT 
-                p.id_projet, 
-                p.titre, 
-                p.objectifFinancier, 
-                SUM(c.montant) AS total_recolte
+            SELECT p.id_projet, p.titre, p.objectifFinancier, SUM(c.montant) AS total_recolte
             FROM Projet p
             JOIN Projet_Art pa ON p.id_projet = pa.id_projet
             JOIN Contribution c ON p.id_projet = c.id_projet
             WHERE p.id_projet IN (
-                SELECT col.id_projet 
-                FROM Collaboration col 
-                JOIN Membre m ON col.id_personne = m.id_personne
-                WHERE m.nom = 'Gomez' AND m.prenom = 'Carlos'
-            )
-            AND p.id_projet IN (
-                SELECT col.id_projet 
-                FROM Collaboration col 
-                JOIN Membre m ON col.id_personne = m.id_personne
-                WHERE m.nom = 'Novak' AND m.prenom = 'Jan'
+                SELECT col.id_projet FROM Collaboration col 
+                JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Gomez' AND m.prenom = 'Carlos'
+            ) AND p.id_projet IN (
+                SELECT col.id_projet FROM Collaboration col 
+                JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Novak' AND m.prenom = 'Jan'
             )
             GROUP BY p.id_projet, p.titre, p.objectifFinancier
             HAVING SUM(c.montant) > p.objectifFinancier;
             """
-            print(f"\nExécution de Q1 (Projets artistiques Gomez & Novak + Objectif dépassé) :")
+            print("\nExécution de Q1 (Projets artistiques Gomez & Novak + Objectif dépassé) :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
         elif choix == "3":
             sql = """
-            SELECT 
-                p.id_projet, 
-                p.titre, 
-                ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
+            SELECT p.id_projet, p.titre, ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
             FROM Projet p
             JOIN Projet_Social ps ON p.id_projet = ps.id_projet
             JOIN Soutient s ON p.id_projet = s.id_projet
@@ -192,25 +163,18 @@ def menu_admin(conn):
             JOIN Avis a ON p.id_projet = a.id_projet
             WHERE o.nom = 'Digital Resilience Fund'
               AND EXISTS (
-                  SELECT 1 
-                  FROM Contribution con
-                  WHERE con.id_projet = p.id_projet 
-                    AND con.id_personne = a.id_personne 
-                    AND con.montant > 50.00
+                  SELECT 1 FROM Contribution con
+                  WHERE con.id_projet = p.id_projet AND con.id_personne = a.id_personne AND con.montant > 50.00
               )
             GROUP BY p.id_projet, p.titre;
             """
-            print(f"\nExécution de Q2 (Projets Sociaux de Digital Resilience Fund + contributions > 50€) :")
+            print("\nExécution de Q2 (Projets Sociaux de Digital Resilience Fund + contributions > 50€) :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
         elif choix == "4":
             sql = """
-            SELECT 
-                p.id_projet, 
-                p.titre, 
-                i.nom AS nom_incubateur, 
-                COUNT(DISTINCT con.id_personne) AS nb_utilisateurs_transporteur
+            SELECT p.id_projet, p.titre, i.nom AS nom_incubateur, COUNT(DISTINCT con.id_personne) AS nb_utilisateurs_transporteur
             FROM Projet p
             JOIN Incubateur i ON p.id_incubateur = i.id_incubateur
             JOIN Contribution con ON p.id_projet = con.id_projet
@@ -221,12 +185,12 @@ def menu_admin(conn):
             GROUP BY p.id_projet, p.titre, i.nom
             ORDER BY nb_utilisateurs_transporteur DESC;
             """
-            print(f"\nExécution de Q3 (Contreparties via Logistique Défense Express) :")
+            print("\nExécution de Q3 (Contreparties via Logistique Défense Express) :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
         elif choix == "5":
-            print(f"\n{YELLOW}Entrez votre requête SQL libre (terminez avec un point-virgule ';' ou appuyez sur Entrée pour exécuter) :{RESET}")
+            print("\nEntrez votre requête SQL libre (terminez avec ';' ou Entrée vide pour exécuter) :")
             query_lines = []
             while True:
                 line = input("> ")
@@ -241,48 +205,34 @@ def menu_admin(conn):
         elif choix == "6":
             break
         else:
-            print(f"{RED}Choix invalide. Veuillez saisir un nombre entre 1 et 6.{RESET}")
+            print("Choix invalide. Veuillez saisir un nombre entre 1 et 6.")
 
 def menu_utilisateur(conn):
-    # Demander l'ID utilisateur
-    user_id_str = input(f"\nEntrez votre ID utilisateur [{BOLD}101{RESET}] : ").strip()
-    if not user_id_str:
-        user_id = 101
-    else:
-        try:
-            user_id = int(user_id_str)
-        except ValueError:
-            print(f"{RED}ID invalide. Utilisation de l'ID par défaut 101.{RESET}")
-            user_id = 101
+    user_id_str = input("\nEntrez votre ID utilisateur [101] : ").strip()
+    user_id = int(user_id_str) if user_id_str.isdigit() else 101
             
-    # Vérification de l'utilisateur
     headers, rows = execute_query(conn, "SELECT nom, pseudo FROM Utilisateur WHERE id_personne = %s;", (user_id,))
-    if rows and not isinstance(rows[0][0], str) and "Erreur" in headers[0]:
-        print(f"{RED}Erreur lors de la vérification de l'utilisateur.{RESET}")
-    elif not rows:
-        print(f"\n{YELLOW}L'utilisateur {user_id} n'a pas été trouvé dans la table Utilisateur.{RESET}")
+    if not rows:
+        print(f"\nL'utilisateur {user_id} n'a pas été trouvé.")
         username = f"Utilisateur {user_id}"
     else:
         username = f"{rows[0][0]} ({rows[0][1]})"
-        print(f"\n{GREEN}Bonjour {BOLD}{username}{RESET} (ID: {user_id}) ! 👋{RESET}")
+        print(f"\nBonjour {username} (ID: {user_id}) !")
         
     while True:
-        print(f"\n{GREEN}{BOLD}--- MENU UTILISATEUR ({username}) ---{RESET}")
+        print(f"\n--- MENU UTILISATEUR ({username}) ---")
         print("1. Afficher mes contributions")
         print("2. Afficher mes contreparties obtenues")
         print("3. Afficher mes avis laissés")
         print("4. Afficher mes projets soutenus")
-        print("5. Afficher mon résumé global de contributions, contreparties et avis")
+        print("5. Afficher mon résumé global")
         print("6. Retour au menu principal")
         
-        choix = input(f"\n{BOLD}Option Utilisateur > {RESET}").strip()
+        choix = input("\nOption Utilisateur > ").strip()
         
         if choix == "1":
-            sql = "SELECT * FROM Contribution WHERE id_personne = %s;"
-            print(f"\nMes contributions :")
-            headers, rows = execute_query(conn, sql, (user_id,))
+            headers, rows = execute_query(conn, "SELECT * FROM Contribution WHERE id_personne = %s;", (user_id,))
             print_table(headers, rows)
-            
         elif choix == "2":
             sql = """
             SELECT c.id_contrepartie, con.id_projet, con.montant, con.date_heure
@@ -290,65 +240,49 @@ def menu_utilisateur(conn):
             JOIN Contribution con ON c.id_contribution = con.id_contribution
             WHERE con.id_personne = %s;
             """
-            print(f"\nMes contreparties obtenues :")
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
-            
         elif choix == "3":
-            sql = "SELECT * FROM Avis WHERE id_personne = %s;"
-            print(f"\nMes avis :")
-            headers, rows = execute_query(conn, sql, (user_id,))
+            headers, rows = execute_query(conn, "SELECT * FROM Avis WHERE id_personne = %s;", (user_id,))
             print_table(headers, rows)
-            
         elif choix == "4":
             sql = """
-            SELECT DISTINCT p.* 
-            FROM Projet p
+            SELECT DISTINCT p.* FROM Projet p
             JOIN Contribution con ON p.id_projet = con.id_projet
             WHERE con.id_personne = %s;
             """
-            print(f"\nProjets que je soutiens :")
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
-            
         elif choix == "5":
             sql = """
-            SELECT 
-                p.id_projet,
-                p.titre AS titre_projet,
-                con.id_contribution,
-                con.montant AS montant_contrib,
-                con.date_heure AS date_contrib,
-                c.id_contrepartie,
-                a.note AS note_attribuee,
-                a.commentaire AS commentaire_laisse
+            SELECT p.id_projet, p.titre AS titre_projet, con.id_contribution, con.montant, con.date_heure, c.id_contrepartie, a.note, a.commentaire
             FROM Contribution con
             JOIN Projet p ON con.id_projet = p.id_projet
             LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
             LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
             WHERE con.id_personne = %s;
             """
-            print(f"\nMon résumé global :")
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
-            
         elif choix == "6":
             break
         else:
-            print(f"{RED}Choix invalide. Saisissez un nombre entre 1 et 6.{RESET}")
+            print("Choix invalide. Saisissez un nombre entre 1 et 6.")
 
 def main():
     print_banner()
     conn = get_connection()
+    if not conn:
+        return
     
     try:
         while True:
-            print(f"\n{BOLD}Veuillez choisir votre rôle :{RESET}")
-            print(f"1. {BLUE}{BOLD}Administrateur{RESET}")
-            print(f"2. {GREEN}{BOLD}Utilisateur{RESET}")
+            print("\nVeuillez choisir votre rôle :")
+            print("1. Administrateur")
+            print("2. Utilisateur")
             print("3. Quitter")
             
-            choix = input(f"\n{BOLD}Rôle > {RESET}").strip()
+            choix = input("\nRôle > ").strip()
             
             if choix == "1":
                 menu_admin(conn)
@@ -358,15 +292,14 @@ def main():
                 print("\nAu revoir !")
                 break
             else:
-                print(f"{RED}Choix invalide. Veuillez saisir 1, 2 ou 3.{RESET}")
+                print("Choix invalide. Veuillez saisir 1, 2 ou 3.")
     finally:
-        if conn:
-            conn.close()
-            print("Connexion à la base de données fermée.")
+        conn.close()
+        print("Connexion à la base de données fermée.")
 
 if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\n\nInterruption détectée. Fermeture de l'application.")
+        print("\nInterruption détectée. Fermeture.")
         sys.exit(0)
