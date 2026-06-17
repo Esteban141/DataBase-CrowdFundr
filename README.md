@@ -190,8 +190,18 @@ Les identifiants techniques ont été ajoutés aux entités principales afin de 
 
 La contrainte d'évaluation conditionnée à une contribution préalable pourra être traduite dans le modèle relationnel à l'aide d'une contrainte d'inclusion ou d'une clé étrangère adaptée selon la transformation retenue.
 
+## Traitement des commentaires de M. ABDELMALEK
+
+NDC - Discuter les choix de transformation de l'héritage en relationnel : OK
+MCD - Transformer les classes Format, Region, Role et Pays en simples attributs : OK
+MCD - Modéliser Avis, Contribution et Collaboration comme des classes d'association : OK
+MCD - Créer une classe mère abstraite (ex: Personne) pour Membre et Utilisateur : OK
+MCD - Ajouter les identifiants manquants ({key}) sur les classes concernées : OK
+MCD - Ajouter une contrainte d'inclusion pour l'obligation de contribuer avant d'évaluer : OK
+MCD - Supprimer toutes les clés artificielles : en cours
+
 ---
 
-**Esteban RODRIGUES - Kilian LENTZ - Maxime GAMONDELE - Timothée POUPINEAU**
+**Maxime GAMONDELE - Kilian LENTZ - Timothée POUPINEAU - Esteban RODRIGUES**
 
 ---
