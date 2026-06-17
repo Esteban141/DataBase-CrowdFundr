@@ -24,7 +24,8 @@ Le contenu qui suit **représente la note de clarification** établie par notre 
 | MLD           |    1    |    1   |    1   |    1    |
 | SQL           |    1    |    2   |    2   |    1    |
 | Python        |    0    |    1   |    0   |    1    |
-| Total         |    5    |    5   |    5   |    5    |
+| Normalisation |    0    |    0   |    1   |    1    |
+| Total         |    5    |    5   |    6   |    6    |
 
 ---
 
@@ -190,15 +191,36 @@ Les identifiants techniques ont été ajoutés aux entités principales afin de 
 
 La contrainte d'évaluation conditionnée à une contribution préalable pourra être traduite dans le modèle relationnel à l'aide d'une contrainte d'inclusion ou d'une clé étrangère adaptée selon la transformation retenue.
 
+## Tentative de normalisation de la BD
+
+En complément du modèle initial, on a tenté de normaliser jusqu'en 3NF. 
+
+L'objectif principal de cette démarche était d'éliminer la redondance des données communes entre les `Utilisateurs` et les `Membres` (comme le nom, prénom et date de naissance) en créant une table mère centralisée `Personne` et en utilisant le principe d'héritage.
+
+L'ensemble des scripts a été réécrit pour s'adapter à cette nouvelle architecture optimisée. Vous trouverez cette version alternative dans le dossier `/Normalisation` :
+
+- `1_tables.sql` : Création de la structure normalisée (avec la nouvelle table `Personne` et les contraintes `ON DELETE CASCADE`).
+- `2_data.sql` : Jeu d'essai adapté à la nouvelle structure.
+- `3_select.sql` : Requêtes d'interrogation mises à jour (utilisant les nouvelles jointures).
+- `4_delete.sql` : Scripts de suppression exploitant le nettoyage en cascade.
+- `5_update.sql` : Scripts de mise à jour des données.
+
+
 ## Traitement des commentaires de M. ABDELMALEK
 
-NDC - Discuter les choix de transformation de l'héritage en relationnel : OK\n
-MCD - Transformer les classes Format, Region, Role et Pays en simples attributs : OK\n
-MCD - Modéliser Avis, Contribution et Collaboration comme des classes d'association : OK\n
-MCD - Créer une classe mère abstraite (ex: Personne) pour Membre et Utilisateur : OK\n
-MCD - Ajouter les identifiants manquants ({key}) sur les classes concernées : OK\n
-MCD - Ajouter une contrainte d'inclusion pour l'obligation de contribuer avant d'évaluer : OK\n
-MCD - Supprimer toutes les clés artificielles : en cours
+NDC - Discuter les choix de transformation de l'héritage en relationnel : OK
+
+MCD - Transformer les classes Format, Region, Role et Pays en simples attributs : OK
+
+MCD - Modéliser Avis, Contribution et Collaboration comme des classes d'association : OK
+
+MCD - Créer une classe mère abstraite (ex: Personne) pour Membre et Utilisateur : OK
+
+MCD - Ajouter les identifiants manquants ({key}) sur les classes concernées : OK
+
+MCD - Ajouter une contrainte d'inclusion pour l'obligation de contribuer avant d'évaluer : OK
+
+MCD - Supprimer toutes les clés artificielles : OK
 
 ---
 
