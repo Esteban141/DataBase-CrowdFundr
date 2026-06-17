@@ -192,12 +192,12 @@ La contrainte d'évaluation conditionnée à une contribution préalable pourra 
 
 ## Traitement des commentaires de M. ABDELMALEK
 
-NDC - Discuter les choix de transformation de l'héritage en relationnel : OK
-MCD - Transformer les classes Format, Region, Role et Pays en simples attributs : OK
-MCD - Modéliser Avis, Contribution et Collaboration comme des classes d'association : OK
-MCD - Créer une classe mère abstraite (ex: Personne) pour Membre et Utilisateur : OK
-MCD - Ajouter les identifiants manquants ({key}) sur les classes concernées : OK
-MCD - Ajouter une contrainte d'inclusion pour l'obligation de contribuer avant d'évaluer : OK
+NDC - Discuter les choix de transformation de l'héritage en relationnel : OK\n
+MCD - Transformer les classes Format, Region, Role et Pays en simples attributs : OK\n
+MCD - Modéliser Avis, Contribution et Collaboration comme des classes d'association : OK\n
+MCD - Créer une classe mère abstraite (ex: Personne) pour Membre et Utilisateur : OK\n
+MCD - Ajouter les identifiants manquants ({key}) sur les classes concernées : OK\n
+MCD - Ajouter une contrainte d'inclusion pour l'obligation de contribuer avant d'évaluer : OK\n
 MCD - Supprimer toutes les clés artificielles : en cours
 
 ---
