@@ -1,8 +1,10 @@
 import sys
 import psycopg2
 
-# Configuration par défaut
-DEFAULT_DB_CONFIG = {
+# Configurations des deux bases de données
+CONFIG_ORIGINAL = {
+    "name": "Base Originale",
+    "is_normalized": False,
     "host": "tuxa.sme.utc",
     "port": "5432",
     "database": "dbai23p016",
@@ -10,10 +12,22 @@ DEFAULT_DB_CONFIG = {
     "password": "ebKkJD41ktpQ"
 }
 
+
+
+CONFIG_NORMALIZED = {
+    "name": "Base Normalisée",
+    "is_normalized": True,
+    "host": "tuxa.sme.utc",
+    "port": "5432",
+    "database": "dbai23p017",
+    "user": "ai16p017",
+    "password": "2lPsNqyEex8Q"
+}
+
 def print_banner():
     print("""
 =============================================================
-                                    PLATFORME COLLABORATIVE
+             PLATFORME COLLABORATIVE - MULTI BD
 =============================================================
     """)
 
@@ -51,14 +65,13 @@ def test_connection(config):
             password=config["password"],
             connect_timeout=3
         )
-    except psycopg2.OperationalError:
+    except psycopg2.OperationalError as e:
+        print(f"  [Détail Erreur] {str(e).strip()}")
         return None
 
-def get_connection():
+def get_connection(config):
     """Gère la connexion initiale avec fallback."""
-    config = DEFAULT_DB_CONFIG.copy()
-    
-    print(f"Connexion au serveur de base de données...")
+    print(f"\nConnexion à {config['name']}...")
     print(f"Tentative de connexion directe à {config['host']}:{config['port']}...")
     
     conn = test_connection(config)
@@ -93,22 +106,32 @@ def execute_query(conn, sql, params=None):
         conn.rollback()
         return ["Erreur SQL"], [[str(e)]]
 
-def menu_admin(conn):
-    tables = [
-        "Utilisateur", "Membre", "Incubateur", "Projet", "Projet_Tech", 
-        "Projet_Art", "Projet_Social", "ONG", "Soutient", "Collaboration", 
-        "Contribution", "Avis", "Expediteur", "Contrepartie", 
-        "Contrepartie_numerique", "Contrepartie_physique"
-    ]
+def menu_admin(conn, config):
+    is_normalized = config["is_normalized"]
+    
+    if is_normalized:
+        tables = [
+            "Personne", "Utilisateur", "Membre", "Incubateur", "Projet", "Projet_Tech", 
+            "Projet_Art", "Projet_Social", "ONG", "Soutient", "Collaboration", 
+            "Contribution", "Avis", "Expediteur", "Contrepartie", 
+            "Contrepartie_numerique", "Contrepartie_physique"
+        ]
+    else:
+        tables = [
+            "Utilisateur", "Membre", "Incubateur", "Projet", "Projet_Tech", 
+            "Projet_Art", "Projet_Social", "ONG", "Soutient", "Collaboration", 
+            "Contribution", "Avis", "Expediteur", "Contrepartie", 
+            "Contrepartie_numerique", "Contrepartie_physique"
+        ]
     
     while True:
-        print("\n--- MENU ADMINISTRATEUR ---")
+        print(f"\n--- MENU ADMINISTRATEUR ({config['name']}) ---")
         print("1. Afficher le contenu d'une table (SELECT * FROM ...)")
         print("2. Q1 : Projets artistiques de Carlos Gomez et Jan Novak ayant dépassé leur objectif")
         print("3. Q2 : Moyenne des notes (Projets Sociaux de 'Digital Resilience Fund' avec contributions > 50€)")
         print("4. Q3 : Réclamations physiques via 'Logistique Défense Express' par projet")
         print("5. Exécuter une requête SQL personnalisée libre")
-        print("6. Retour au menu principal")
+        print("6. Retour au choix du rôle")
         
         choix = input("\nOption Admin > ").strip()
         
@@ -134,41 +157,68 @@ def menu_admin(conn):
                 print("Table invalide.")
                 
         elif choix == "2":
-            sql = """
-            SELECT p.id_projet, p.titre, p.objectifFinancier, SUM(c.montant) AS total_recolte
-            FROM Projet p
-            JOIN Projet_Art pa ON p.id_projet = pa.id_projet
-            JOIN Contribution c ON p.id_projet = c.id_projet
-            WHERE p.id_projet IN (
-                SELECT col.id_projet FROM Collaboration col 
-                JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Gomez' AND m.prenom = 'Carlos'
-            ) AND p.id_projet IN (
-                SELECT col.id_projet FROM Collaboration col 
-                JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Novak' AND m.prenom = 'Jan'
-            )
-            GROUP BY p.id_projet, p.titre, p.objectifFinancier
-            HAVING SUM(c.montant) > p.objectifFinancier;
-            """
-            print("\nExécution de Q1 (Projets artistiques Gomez & Novak + Objectif dépassé) :")
+            if is_normalized:
+                sql = """
+                SELECT p.id_projet, p.titre, p.objectifFinancier, SUM(c.montant) AS total_recolte
+                FROM Projet p
+                JOIN Projet_Art pa ON p.id_projet = pa.id_projet
+                JOIN Contribution c ON p.id_projet = c.id_projet
+                JOIN Collaboration col1 ON p.id_projet = col1.id_projet
+                JOIN Personne pers1 ON col1.id_personne = pers1.id_personne AND pers1.nom = 'Gomez' AND pers1.prenom = 'Carlos'
+                JOIN Collaboration col2 ON p.id_projet = col2.id_projet
+                JOIN Personne pers2 ON col2.id_personne = pers2.id_personne AND pers2.nom = 'Novak' AND pers2.prenom = 'Jan'
+                GROUP BY p.id_projet, p.titre, p.objectifFinancier
+                HAVING SUM(c.montant) > p.objectifFinancier;
+                """
+            else:
+                sql = """
+                SELECT p.id_projet, p.titre, p.objectifFinancier, SUM(c.montant) AS total_recolte
+                FROM Projet p
+                JOIN Projet_Art pa ON p.id_projet = pa.id_projet
+                JOIN Contribution c ON p.id_projet = c.id_projet
+                WHERE p.id_projet IN (
+                    SELECT col.id_projet FROM Collaboration col 
+                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Gomez' AND m.prenom = 'Carlos'
+                ) AND p.id_projet IN (
+                    SELECT col.id_projet FROM Collaboration col 
+                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Novak' AND m.prenom = 'Jan'
+                )
+                GROUP BY p.id_projet, p.titre, p.objectifFinancier
+                HAVING SUM(c.montant) > p.objectifFinancier;
+                """
+            print("\nExécution de Q1 :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
         elif choix == "3":
-            sql = """
-            SELECT p.id_projet, p.titre, ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
-            FROM Projet p
-            JOIN Projet_Social ps ON p.id_projet = ps.id_projet
-            JOIN Soutient s ON p.id_projet = s.id_projet
-            JOIN ONG o ON s.numEnregistrement = o.numEnregistrement
-            JOIN Avis a ON p.id_projet = a.id_projet
-            WHERE o.nom = 'Digital Resilience Fund'
-              AND EXISTS (
-                  SELECT 1 FROM Contribution con
-                  WHERE con.id_projet = p.id_projet AND con.id_personne = a.id_personne AND con.montant > 50.00
-              )
-            GROUP BY p.id_projet, p.titre;
-            """
-            print("\nExécution de Q2 (Projets Sociaux de Digital Resilience Fund + contributions > 50€) :")
+            if is_normalized:
+                sql = """
+                SELECT p.id_projet, p.titre, ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
+                FROM Projet p
+                JOIN Projet_Social ps ON p.id_projet = ps.id_projet
+                JOIN Soutient s ON p.id_projet = s.id_projet
+                JOIN ONG o ON s.numEnregistrement = o.numEnregistrement
+                JOIN Avis a ON p.id_projet = a.id_projet
+                JOIN Contribution con ON a.id_projet = con.id_projet AND a.id_personne = con.id_personne
+                WHERE o.nom = 'Digital Resilience Fund' AND con.montant > 50.00
+                GROUP BY p.id_projet, p.titre;
+                """
+            else:
+                sql = """
+                SELECT p.id_projet, p.titre, ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
+                FROM Projet p
+                JOIN Projet_Social ps ON p.id_projet = ps.id_projet
+                JOIN Soutient s ON p.id_projet = s.id_projet
+                JOIN ONG o ON s.numEnregistrement = o.numEnregistrement
+                JOIN Avis a ON p.id_projet = a.id_projet
+                WHERE o.nom = 'Digital Resilience Fund'
+                  AND EXISTS (
+                      SELECT 1 FROM Contribution con
+                      WHERE con.id_projet = p.id_projet AND con.id_personne = a.id_personne AND con.montant > 50.00
+                  )
+                GROUP BY p.id_projet, p.titre;
+                """
+            print("\nExécution de Q2 :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
@@ -185,7 +235,7 @@ def menu_admin(conn):
             GROUP BY p.id_projet, p.titre, i.nom
             ORDER BY nb_utilisateurs_transporteur DESC;
             """
-            print("\nExécution de Q3 (Contreparties via Logistique Défense Express) :")
+            print("\nExécution de Q3 :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
             
@@ -207,12 +257,19 @@ def menu_admin(conn):
         else:
             print("Choix invalide. Veuillez saisir un nombre entre 1 et 6.")
 
-def menu_utilisateur(conn):
+def menu_utilisateur(conn, config):
+    is_normalized = config["is_normalized"]
+    
     user_id_str = input("\nEntrez votre ID utilisateur [101] : ").strip()
     user_id = int(user_id_str) if user_id_str.isdigit() else 101
             
-    headers, rows = execute_query(conn, "SELECT nom, pseudo FROM Utilisateur WHERE id_personne = %s;", (user_id,))
-    if not rows:
+    if is_normalized:
+        sql_check = "SELECT p.nom, u.pseudo FROM Utilisateur u JOIN Personne p ON u.id_personne = p.id_personne WHERE u.id_personne = %s;"
+    else:
+        sql_check = "SELECT nom, pseudo FROM Utilisateur WHERE id_personne = %s;"
+        
+    headers, rows = execute_query(conn, sql_check, (user_id,))
+    if not rows or "Erreur" in headers[0]:
         print(f"\nL'utilisateur {user_id} n'a pas été trouvé.")
         username = f"Utilisateur {user_id}"
     else:
@@ -226,7 +283,7 @@ def menu_utilisateur(conn):
         print("3. Afficher mes avis laissés")
         print("4. Afficher mes projets soutenus")
         print("5. Afficher mon résumé global")
-        print("6. Retour au menu principal")
+        print("6. Retour au choix du rôle")
         
         choix = input("\nOption Utilisateur > ").strip()
         
@@ -254,14 +311,29 @@ def menu_utilisateur(conn):
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
         elif choix == "5":
-            sql = """
-            SELECT p.id_projet, p.titre AS titre_projet, con.id_contribution, con.montant, con.date_heure, c.id_contrepartie, a.note, a.commentaire
-            FROM Contribution con
-            JOIN Projet p ON con.id_projet = p.id_projet
-            LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
-            LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
-            WHERE con.id_personne = %s;
-            """
+            if is_normalized:
+                sql = """
+                SELECT u.id_personne, pers.nom AS nom_utilisateur, pers.prenom AS prenom_utilisateur, u.pseudo, u.mail, pers.dateNaissance, p.id_projet, p.titre AS titre_projet, con.id_contribution, con.montant AS montant_contrib, con.date_heure AS date_contrib, c.id_contrepartie, cn.format AS format_numerique, cn.taille AS taille_numerique_mo, cp.poidsEstime AS poids_physique_kg, cp.fraisLivraison, e.nom AS nom_expediteur, a.note AS note_attribuee, a.date AS date_avis, a.commentaire AS commentaire_laisse
+                FROM Utilisateur u
+                JOIN Personne pers ON u.id_personne = pers.id_personne
+                LEFT JOIN Contribution con ON u.id_personne = con.id_personne
+                LEFT JOIN Projet p ON con.id_projet = p.id_projet
+                LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
+                LEFT JOIN Contrepartie_numerique cn ON c.id_contrepartie = cn.id_contrepartie
+                LEFT JOIN Contrepartie_physique cp ON c.id_contrepartie = cp.id_contrepartie
+                LEFT JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
+                LEFT JOIN Avis a ON u.id_personne = a.id_personne AND p.id_projet = a.id_projet
+                WHERE u.id_personne = %s;
+                """
+            else:
+                sql = """
+                SELECT p.id_projet, p.titre AS titre_projet, con.id_contribution, con.montant, con.date_heure, c.id_contrepartie, a.note, a.commentaire
+                FROM Contribution con
+                JOIN Projet p ON con.id_projet = p.id_projet
+                LEFT JOIN Contrepartie c ON con.id_contribution = c.id_contribution
+                LEFT JOIN Avis a ON (con.id_projet = a.id_projet AND con.id_personne = a.id_personne)
+                WHERE con.id_personne = %s;
+                """
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
         elif choix == "6":
@@ -271,31 +343,50 @@ def menu_utilisateur(conn):
 
 def main():
     print_banner()
-    conn = get_connection()
-    if not conn:
-        return
     
-    try:
-        while True:
-            print("\nVeuillez choisir votre rôle :")
-            print("1. Administrateur")
-            print("2. Utilisateur")
-            print("3. Quitter")
+    while True:
+        print("\nVeuillez choisir la base de données cible :")
+        print("1. Base Originale")
+        print("2. Base Normalisée")
+        print("3. Quitter")
+        
+        db_choix = input("\nOption BD > ").strip()
+        
+        if db_choix == "1":
+            config = CONFIG_ORIGINAL.copy()
+        elif db_choix == "2":
+            config = CONFIG_NORMALIZED.copy()
+        elif db_choix == "3":
+            print("\nAu revoir !")
+            sys.exit(0)
+        else:
+            print("Choix invalide.")
+            continue
             
-            choix = input("\nRôle > ").strip()
-            
-            if choix == "1":
-                menu_admin(conn)
-            elif choix == "2":
-                menu_utilisateur(conn)
-            elif choix == "3":
-                print("\nAu revoir !")
-                break
-            else:
-                print("Choix invalide. Veuillez saisir 1, 2 ou 3.")
-    finally:
-        conn.close()
-        print("Connexion à la base de données fermée.")
+        conn = get_connection(config)
+        if not conn:
+            continue
+        
+        try:
+            while True:
+                print(f"\n--- RÔLE POUR {config['name'].upper()} ---")
+                print("1. Administrateur")
+                print("2. Utilisateur")
+                print("3. Changer de Base de Données")
+                
+                choix = input("\nRôle > ").strip()
+                
+                if choix == "1":
+                    menu_admin(conn, config)
+                elif choix == "2":
+                    menu_utilisateur(conn, config)
+                elif choix == "3":
+                    break
+                else:
+                    print("Choix invalide. Veuillez saisir 1, 2 ou 3.")
+        finally:
+            conn.close()
+            print("\nConnexion à la base de données fermée.")
 
 if __name__ == "__main__":
     try:
