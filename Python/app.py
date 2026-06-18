@@ -26,9 +26,7 @@ CONFIG_NORMALIZED = {
 
 def print_banner():
     print("""
-=============================================================
-             PLATFORME COLLABORATIVE - MULTI BD
-=============================================================
+app.py
     """)
 
 def print_table(headers, rows):
@@ -129,9 +127,12 @@ def menu_admin(conn, config):
         print("1. Afficher le contenu d'une table (SELECT * FROM ...)")
         print("2. Q1 : Projets artistiques de Carlos Gomez et Jan Novak ayant dépassé leur objectif")
         print("3. Q2 : Moyenne des notes (Projets Sociaux de 'Digital Resilience Fund' avec contributions > 50€)")
-        print("4. Q3 : Réclamations physiques via 'Logistique Défense Express' par projet")
-        print("5. Exécuter une requête SQL personnalisée libre")
-        print("6. Retour au choix du rôle")
+        print("4. Q3 : Nombre de réclamations physiques via 'Logistique Défense Express' par projet")
+        print("5. UPDATE - Modifier une donnée dans une table")
+        print("6. DELETE - Supprimer une donnée dans une table")
+        print("7. INSERT - Ajouter une donnée dans une table")
+        print("8. Exécuter une requête SQL personnalisée libre")
+        print("9. Retour au choix du rôle")
         
         choix = input("\nOption Admin > ").strip()
         
@@ -238,8 +239,168 @@ def menu_admin(conn, config):
             print("\nExécution de Q3 :")
             headers, rows = execute_query(conn, sql)
             print_table(headers, rows)
-            
+
         elif choix == "5":
+            print("\nChoisissez une table pour la mise à jour :")
+            for idx, table in enumerate(tables, 1):
+                print(f"{idx:2d}. {table}")
+            
+            t_choix = input("\nTable (nom ou numéro) > ").strip()
+            table_name = None
+            if t_choix.isdigit() and 1 <= int(t_choix) <= len(tables):
+                table_name = tables[int(t_choix) - 1]
+            elif t_choix in tables:
+                table_name = t_choix
+                
+            if table_name:
+                sql_pk = """
+                SELECT kcu.column_name
+                FROM information_schema.table_constraints tco
+                JOIN information_schema.key_column_usage kcu 
+                  ON kcu.constraint_name = tco.constraint_name
+                  AND kcu.constraint_schema = tco.constraint_schema
+                WHERE tco.constraint_type = 'PRIMARY KEY' AND LOWER(kcu.table_name) = LOWER(%s);
+                """
+                h_pk, r_pk = execute_query(conn, sql_pk, (table_name,))
+                if not r_pk or h_pk[0] == "Erreur SQL":
+                    print(f"Impossible de détecter la clé primaire pour {table_name}.")
+                    continue
+                    
+                pks = [row[0] for row in r_pk]
+                
+                print(f"\n--- Identification de la ligne dans {table_name} ---")
+                pk_values = []
+                where_clauses = []
+                for pk in pks:
+                    val = input(f"Valeur de la clé primaire [{pk}] : ").strip()
+                    pk_values.append(val)
+                    where_clauses.append(f"{pk} = %s")
+                    
+                where_str = " AND ".join(where_clauses)
+                sql_check = f"SELECT * FROM {table_name} WHERE {where_str};"
+                h_row, r_row = execute_query(conn, sql_check, tuple(pk_values))
+                
+                if not r_row or h_row[0] == "Erreur SQL":
+                    print(f"\nAucune ligne trouvée avec ces identifiants.")
+                    continue
+                    
+                current_data = dict(zip(h_row, r_row[0]))
+                
+                print(f"\n--- Modification des champs de {table_name} ---")
+                print("(Laissez vide pour conserver la valeur actuelle, tapez 'NULL' pour vider le champ)")
+                update_clauses = []
+                update_values = []
+                
+                for col in h_row:
+                    if col in pks:
+                        continue # On verrouille la modification de la clé primaire
+                        
+                    curr_val = current_data[col]
+                    new_val = input(f"{col} [actuel: {curr_val}] > ").strip()
+                    
+                    if new_val != "":
+                        if new_val.upper() == "NULL":
+                            update_clauses.append(f"{col} = NULL")
+                        else:
+                            update_clauses.append(f"{col} = %s")
+                            update_values.append(new_val)
+                            
+                if update_clauses:
+                    sql_update = f"UPDATE {table_name} SET {', '.join(update_clauses)} WHERE {where_str};"
+                    print(f"\nExécution de l'UPDATE...")
+                    h_res, r_res = execute_query(conn, sql_update, tuple(update_values + pk_values))
+                    print_table(h_res, r_res)
+                else:
+                    print("\nAucune modification saisie.")
+            else:
+                print("Table invalide.")
+
+        elif choix == "6":
+            print("\nChoisissez une table pour la suppression :")
+            for idx, table in enumerate(tables, 1):
+                print(f"{idx:2d}. {table}")
+            
+            t_choix = input("\nTable (nom ou numéro) > ").strip()
+            table_name = None
+            if t_choix.isdigit() and 1 <= int(t_choix) <= len(tables):
+                table_name = tables[int(t_choix) - 1]
+            elif t_choix in tables:
+                table_name = t_choix
+                
+            if table_name:
+                sql_pk = """
+                SELECT kcu.column_name
+                FROM information_schema.table_constraints tco
+                JOIN information_schema.key_column_usage kcu 
+                  ON kcu.constraint_name = tco.constraint_name
+                  AND kcu.constraint_schema = tco.constraint_schema
+                WHERE tco.constraint_type = 'PRIMARY KEY' AND LOWER(kcu.table_name) = LOWER(%s);
+                """
+                h_pk, r_pk = execute_query(conn, sql_pk, (table_name,))
+                if not r_pk or h_pk[0] == "Erreur SQL":
+                    print(f"Impossible de détecter la clé primaire pour {table_name}.")
+                    continue
+                    
+                pks = [row[0] for row in r_pk]
+                
+                print(f"\n--- Suppression dans la table {table_name} ---")
+                print(f"ATTENTION : Les données dépendantes seront supprimées en cascade !")
+                
+                pk_values = []
+                where_clauses = []
+                for pk in pks:
+                    val = input(f"Valeur de la clé primaire [{pk}] à supprimer : ").strip()
+                    pk_values.append(val)
+                    where_clauses.append(f"{pk} = %s")
+                    
+                where_str = " AND ".join(where_clauses)
+                
+                confirm = input(f"\nÊtes-vous sûr de vouloir supprimer cette ligne ? (O/N) : ").strip().lower()
+                if confirm in ['o', 'oui', 'y', 'yes']:
+                    sql_delete = f"DELETE FROM {table_name} WHERE {where_str};"
+                    print(f"\nExécution du DELETE...")
+                    h_res, r_res = execute_query(conn, sql_delete, tuple(pk_values))
+                    print_table(h_res, r_res)
+                else:
+                    print("Suppression annulée.")
+            else:
+                print("Table invalide.")
+            
+        elif choix == "7":
+            print("\nChoisissez une table pour l'insertion :")
+            for idx, table in enumerate(tables, 1):
+                print(f"{idx:2d}. {table}")
+            
+            t_choix = input("\nTable (nom ou numéro) > ").strip()
+            table_name = None
+            if t_choix.isdigit() and 1 <= int(t_choix) <= len(tables):
+                table_name = tables[int(t_choix) - 1]
+            elif t_choix in tables:
+                table_name = t_choix
+                
+            if table_name:
+                h, r = execute_query(conn, f"SELECT * FROM {table_name} LIMIT 0;")
+                if h and h[0] != "Erreur SQL":
+                    print(f"\n--- Nouvelle insertion dans {table_name} ---")
+                    print("(Appuyez sur Entrée pour laisser le champ vide/NULL)")
+                    values = []
+                    for col in h:
+                        val = input(f"{col} > ").strip()
+                        values.append(None if val == "" else val)
+                        
+                    placeholders = ", ".join(["%s"] * len(h))
+                    cols = ", ".join(h)
+                    sql = f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders});"
+                    
+                    print(f"\nExécution de l'INSERT...")
+                    h_res, r_res = execute_query(conn, sql, tuple(values))
+                    print_table(h_res, r_res)
+                else:
+                    print("Impossible de récupérer la structure de la table.")
+            else:
+                print("Table invalide.")
+                
+        elif choix == "8":
             print("\nEntrez votre requête SQL libre (terminez avec ';' ou Entrée vide pour exécuter) :")
             query_lines = []
             while True:
@@ -252,10 +413,10 @@ def menu_admin(conn, config):
                 headers, rows = execute_query(conn, sql_custom)
                 print_table(headers, rows)
                 
-        elif choix == "6":
+        elif choix == "9":
             break
         else:
-            print("Choix invalide. Veuillez saisir un nombre entre 1 et 6.")
+            print("Choix invalide. Veuillez saisir un nombre entre 1 et 9.")
 
 def menu_utilisateur(conn, config):
     is_normalized = config["is_normalized"]
