@@ -644,6 +644,8 @@ def menu_utilisateur(conn, config):
             commentaire = input("Commentaire : ").strip()
             
             print("\nExécution...")
+            sql = "INSERT INTO AVIS (id_personne, id_projet, note, commentaire) VALUES (%s, %s, %s, %s);"
+            print("\nExécution...")
             h, r = execute_query(conn, sql, (user_id, projet_id, note, commentaire))
             print_table(h, r)
                 
