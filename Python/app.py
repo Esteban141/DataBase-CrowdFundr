@@ -1,4 +1,5 @@
 import sys
+import os
 import psycopg2
 
 # Configurations des deux bases de données
@@ -132,7 +133,8 @@ def menu_admin(conn, config):
         print("6. DELETE - Supprimer une donnée dans une table")
         print("7. INSERT - Ajouter une donnée dans une table")
         print("8. Exécuter une requête SQL personnalisée libre")
-        print("9. Retour au choix du rôle")
+        print("9. [DANGER] Réinitialiser la Base de Données (RESET)")
+        print("10. Retour au choix du rôle")
         
         choix = input("\nOption Admin > ").strip()
         
@@ -158,6 +160,22 @@ def menu_admin(conn, config):
                 print("Table invalide.")
                 
         elif choix == "2":
+            print("\nRecherche de projets artistiques ayant dépassé leur objectif avec deux collaborateurs spécifiques.")
+            print("\n--- Liste des Collaborateurs ---")
+            if is_normalized:
+                h_c, r_c = execute_query(conn, "SELECT DISTINCT nom, prenom FROM Personne ORDER BY nom;")
+            else:
+                h_c, r_c = execute_query(conn, "SELECT DISTINCT nom, prenom FROM Membre ORDER BY nom;")
+                
+            for idx, row in enumerate(r_c, 1):
+                print(f"{idx:2d}. {row[0]} {row[1]}")
+                
+            idx1 = input("\nNuméro du collaborateur 1 [1] : ").strip() or "1"
+            idx2 = input("Numéro du collaborateur 2 [2] : ").strip() or "2"
+            
+            n1, p1 = r_c[int(idx1) - 1] if idx1.isdigit() and 1 <= int(idx1) <= len(r_c) else ("Gomez", "Carlos")
+            n2, p2 = r_c[int(idx2) - 1] if idx2.isdigit() and 1 <= int(idx2) <= len(r_c) else ("Novak", "Jan")
+            
             if is_normalized:
                 sql = """
                 SELECT p.id_projet, p.titre, p.objectifFinancier, SUM(c.montant) AS total_recolte
@@ -165,9 +183,9 @@ def menu_admin(conn, config):
                 JOIN Projet_Art pa ON p.id_projet = pa.id_projet
                 JOIN Contribution c ON p.id_projet = c.id_projet
                 JOIN Collaboration col1 ON p.id_projet = col1.id_projet
-                JOIN Personne pers1 ON col1.id_personne = pers1.id_personne AND pers1.nom = 'Gomez' AND pers1.prenom = 'Carlos'
+                JOIN Personne pers1 ON col1.id_personne = pers1.id_personne AND pers1.nom = %s AND pers1.prenom = %s
                 JOIN Collaboration col2 ON p.id_projet = col2.id_projet
-                JOIN Personne pers2 ON col2.id_personne = pers2.id_personne AND pers2.nom = 'Novak' AND pers2.prenom = 'Jan'
+                JOIN Personne pers2 ON col2.id_personne = pers2.id_personne AND pers2.nom = %s AND pers2.prenom = %s
                 GROUP BY p.id_projet, p.titre, p.objectifFinancier
                 HAVING SUM(c.montant) > p.objectifFinancier;
                 """
@@ -179,19 +197,38 @@ def menu_admin(conn, config):
                 JOIN Contribution c ON p.id_projet = c.id_projet
                 WHERE p.id_projet IN (
                     SELECT col.id_projet FROM Collaboration col 
-                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Gomez' AND m.prenom = 'Carlos'
+                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = %s AND m.prenom = %s
                 ) AND p.id_projet IN (
                     SELECT col.id_projet FROM Collaboration col 
-                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = 'Novak' AND m.prenom = 'Jan'
+                    JOIN Membre m ON col.id_personne = m.id_personne WHERE m.nom = %s AND m.prenom = %s
                 )
                 GROUP BY p.id_projet, p.titre, p.objectifFinancier
                 HAVING SUM(c.montant) > p.objectifFinancier;
                 """
-            print("\nExécution de Q1 :")
-            headers, rows = execute_query(conn, sql)
+            print("\nExécution de Q1...")
+            headers, rows = execute_query(conn, sql, (n1, p1, n2, p2))
             print_table(headers, rows)
             
         elif choix == "3":
+            print("\nRecherche de projets sociaux avec des ONG et contributions minimales spécifiques.")
+            print("\n--- Liste des ONG ---")
+            h_o, r_o = execute_query(conn, "SELECT numEnregistrement, nom FROM ONG ORDER BY nom;")
+            
+            for idx, row in enumerate(r_o, 1):
+                print(f"{idx:2d}. {row[1]}")
+                
+            ong_idx = input("\nNuméro de l'ONG [1] : ").strip() or "1"
+            if ong_idx.isdigit() and 1 <= int(ong_idx) <= len(r_o):
+                ong = r_o[int(ong_idx) - 1][1]
+            else:
+                ong = r_o[0][1] if r_o else "Digital Resilience Fund"
+                
+            montant = input("Montant minimum de contribution [50.00] : ").strip() or "50.00"
+            try:
+                montant_float = float(montant)
+            except ValueError:
+                montant_float = 50.00
+                
             if is_normalized:
                 sql = """
                 SELECT p.id_projet, p.titre, ROUND(AVG(a.note)::numeric, 2) AS moyenne_notes
@@ -201,7 +238,7 @@ def menu_admin(conn, config):
                 JOIN ONG o ON s.numEnregistrement = o.numEnregistrement
                 JOIN Avis a ON p.id_projet = a.id_projet
                 JOIN Contribution con ON a.id_projet = con.id_projet AND a.id_personne = con.id_personne
-                WHERE o.nom = 'Digital Resilience Fund' AND con.montant > 50.00
+                WHERE o.nom = %s AND con.montant > %s
                 GROUP BY p.id_projet, p.titre;
                 """
             else:
@@ -212,18 +249,31 @@ def menu_admin(conn, config):
                 JOIN Soutient s ON p.id_projet = s.id_projet
                 JOIN ONG o ON s.numEnregistrement = o.numEnregistrement
                 JOIN Avis a ON p.id_projet = a.id_projet
-                WHERE o.nom = 'Digital Resilience Fund'
+                WHERE o.nom = %s
                   AND EXISTS (
                       SELECT 1 FROM Contribution con
-                      WHERE con.id_projet = p.id_projet AND con.id_personne = a.id_personne AND con.montant > 50.00
+                      WHERE con.id_projet = p.id_projet AND con.id_personne = a.id_personne AND con.montant > %s
                   )
                 GROUP BY p.id_projet, p.titre;
                 """
-            print("\nExécution de Q2 :")
-            headers, rows = execute_query(conn, sql)
+            print("\nExécution de Q2...")
+            headers, rows = execute_query(conn, sql, (ong, montant_float))
             print_table(headers, rows)
             
         elif choix == "4":
+            print("\nRecherche de projets par expéditeur de contrepartie physique.")
+            print("\n--- Liste des Expéditeurs ---")
+            h_e, r_e = execute_query(conn, "SELECT id_expediteur, nom FROM Expediteur ORDER BY nom;")
+            
+            for idx, row in enumerate(r_e, 1):
+                print(f"{idx:2d}. {row[1]}")
+                
+            e_idx = input("\nNuméro de l'expéditeur [1] : ").strip() or "1"
+            if e_idx.isdigit() and 1 <= int(e_idx) <= len(r_e):
+                expediteur = r_e[int(e_idx) - 1][1]
+            else:
+                expediteur = r_e[0][1] if r_e else "Logistique Défense Express"
+            
             sql = """
             SELECT p.id_projet, p.titre, i.nom AS nom_incubateur, COUNT(DISTINCT con.id_personne) AS nb_utilisateurs_transporteur
             FROM Projet p
@@ -232,12 +282,12 @@ def menu_admin(conn, config):
             JOIN Contrepartie c ON con.id_contribution = c.id_contribution
             JOIN Contrepartie_physique cp ON c.id_contrepartie = cp.id_contrepartie
             JOIN Expediteur e ON cp.id_expediteur = e.id_expediteur
-            WHERE e.nom = 'Logistique Défense Express'
+            WHERE e.nom = %s
             GROUP BY p.id_projet, p.titre, i.nom
             ORDER BY nb_utilisateurs_transporteur DESC;
             """
-            print("\nExécution de Q3 :")
-            headers, rows = execute_query(conn, sql)
+            print("\nExécution de Q3...")
+            headers, rows = execute_query(conn, sql, (expediteur,))
             print_table(headers, rows)
 
         elif choix == "5":
@@ -382,15 +432,24 @@ def menu_admin(conn, config):
                 h, r = execute_query(conn, f"SELECT * FROM {table_name} LIMIT 0;")
                 if h and h[0] != "Erreur SQL":
                     print(f"\n--- Nouvelle insertion dans {table_name} ---")
-                    print("(Appuyez sur Entrée pour laisser le champ vide/NULL)")
+                    print("(Appuyez sur Entrée pour laisser le champ vide, ce qui activera le SERIAL/NULL)")
+                    
+                    cols_to_insert = []
+                    placeholders = []
                     values = []
+                    
                     for col in h:
                         val = input(f"{col} > ").strip()
-                        values.append(None if val == "" else val)
-                        
-                    placeholders = ", ".join(["%s"] * len(h))
-                    cols = ", ".join(h)
-                    sql = f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders});"
+                        cols_to_insert.append(col)
+                        if val == "":
+                            placeholders.append("DEFAULT")
+                        else:
+                            placeholders.append("%s")
+                            values.append(val)
+                            
+                    cols_str = ", ".join(cols_to_insert)
+                    placeholders_str = ", ".join(placeholders)
+                    sql = f"INSERT INTO {table_name} ({cols_str}) VALUES ({placeholders_str});"
                     
                     print(f"\nExécution de l'INSERT...")
                     h_res, r_res = execute_query(conn, sql, tuple(values))
@@ -414,9 +473,41 @@ def menu_admin(conn, config):
                 print_table(headers, rows)
                 
         elif choix == "9":
+            print("\n--- RÉINITIALISATION DE LA BASE DE DONNÉES ---")
+            confirm = input("ATTENTION : Cette action va effacer toutes les données et recréer les tables. Confirmer ? (O/N) : ").strip().upper()
+            if confirm in ['O', 'OUI', 'Y', 'YES']:
+                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                folder = "Normalisation" if is_normalized else "SQL"
+                file_tables = os.path.join(base_dir, folder, "1_tables.sql")
+                file_data = os.path.join(base_dir, folder, "2_data.sql")
+                
+                try:
+                    with open(file_tables, 'r', encoding='utf-8') as f:
+                        sql_tables = f.read()
+                    with open(file_data, 'r', encoding='utf-8') as f:
+                        sql_data = f.read()
+                        
+                    cur = conn.cursor()
+                    print(f"Exécution de {folder}/1_tables.sql...")
+                    cur.execute(sql_tables)
+                    conn.commit()
+                    print("Tables recréées avec succès.")
+                    
+                    print(f"Exécution de {folder}/2_data.sql...")
+                    cur.execute(sql_data)
+                    conn.commit()
+                    print("Données insérées avec succès.")
+                    cur.close()
+                except Exception as e:
+                    conn.rollback()
+                    print(f"Erreur lors de la réinitialisation : {e}")
+            else:
+                print("Annulé.")
+                
+        elif choix == "10":
             break
         else:
-            print("Choix invalide. Veuillez saisir un nombre entre 1 et 9.")
+            print("Choix invalide. Veuillez saisir un nombre entre 1 et 10.")
 
 def menu_utilisateur(conn, config):
     is_normalized = config["is_normalized"]
@@ -444,7 +535,10 @@ def menu_utilisateur(conn, config):
         print("3. Afficher mes avis laissés")
         print("4. Afficher mes projets soutenus")
         print("5. Afficher mon résumé global")
-        print("6. Retour au choix du rôle")
+        print("6. Ajouter une Collaboration")
+        print("7. Ajouter une Contribution")
+        print("8. Ajouter un Avis")
+        print("9. Retour au choix du rôle")
         
         choix = input("\nOption Utilisateur > ").strip()
         
@@ -497,10 +591,67 @@ def menu_utilisateur(conn, config):
                 """
             headers, rows = execute_query(conn, sql, (user_id,))
             print_table(headers, rows)
+            
         elif choix == "6":
+            print("\n--- Ajouter une Collaboration ---")
+            h_p, r_p = execute_query(conn, "SELECT id_projet, titre, dateLancement FROM Projet ORDER BY id_projet;")
+            print_table(h_p, r_p)
+            
+            projet_id = input("ID du projet : ").strip()
+            role = input("Votre rôle dans l'équipe : ").strip()
+            
+            sql = "INSERT INTO Collaboration (id_personne, id_projet, role) VALUES (%s, %s, %s);"
+            print("\nExécution...")
+            h, r = execute_query(conn, sql, (user_id, projet_id, role))
+            print_table(h, r)
+            
+        elif choix == "7":
+            print("\n--- Ajouter une Contribution ---")
+            h_p, r_p = execute_query(conn, "SELECT id_projet, titre, objectifFinancier FROM Projet ORDER BY id_projet;")
+            print_table(h_p, r_p)
+            
+            projet_id = input("ID du projet : ").strip()
+            montant = input("Montant de la contribution : ").strip()
+            
+            # id_contribution est un SERIAL, on l'omet pour le laisser s'incrémenter
+            sql = "INSERT INTO Contribution (id_personne, id_projet, montant, date_heure) VALUES (%s, %s, %s, CURRENT_TIMESTAMP);"
+            print("\nExécution...")
+            h, r = execute_query(conn, sql, (user_id, projet_id, montant))
+            print_table(h, r)
+            
+        elif choix == "8":
+            print("\n--- Ajouter un Avis ---")
+            
+            # Afficher uniquement les projets auxquels l'utilisateur a participé
+            sql_participated = """
+            SELECT DISTINCT p.id_projet, p.titre 
+            FROM Projet p
+            WHERE p.id_projet IN (SELECT id_projet FROM Contribution WHERE id_personne = %s)
+               OR p.id_projet IN (SELECT id_projet FROM Collaboration WHERE id_personne = %s)
+            ORDER BY p.id_projet;
+            """
+            h_chk, r_chk = execute_query(conn, sql_participated, (user_id, user_id))
+            
+            if not r_chk or (h_chk and "Erreur" in str(h_chk[0])):
+                print("\n[Refusé] Vous n'avez participé à aucun projet (aucune Contribution ni Collaboration trouvée).")
+                print("Vous ne pouvez donc pas laisser d'avis.")
+                continue
+                
+            print("\nProjets auxquels vous avez participé (éligibles pour un avis) :")
+            print_table(h_chk, r_chk)
+            
+            projet_id = input("ID du projet évalué : ").strip()
+            note = input("Note (1 à 5) : ").strip()
+            commentaire = input("Commentaire : ").strip()
+            
+            print("\nExécution...")
+            h, r = execute_query(conn, sql, (user_id, projet_id, note, commentaire))
+            print_table(h, r)
+                
+        elif choix == "9":
             break
         else:
-            print("Choix invalide. Saisissez un nombre entre 1 et 6.")
+            print("Choix invalide. Saisissez un nombre entre 1 et 9.")
 
 def main():
     print_banner()

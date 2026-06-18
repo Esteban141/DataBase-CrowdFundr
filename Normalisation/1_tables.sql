@@ -31,7 +31,7 @@ DROP TABLE IF EXISTS ONG CASCADE;
 
 -- Table mère pour factoriser les données humaines
 CREATE TABLE Personne (
-    id_personne INT PRIMARY KEY,
+    id_personne SERIAL PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100),
     dateNaissance DATE
@@ -51,14 +51,14 @@ CREATE TABLE Membre (
 );
 
 CREATE TABLE Incubateur (
-    id_incubateur INT PRIMARY KEY,
+    id_incubateur SERIAL PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     anneeCreation INT,
     budgetAccompagnement NUMERIC(15, 2)
 );
 
 CREATE TABLE Projet (
-    id_projet INT PRIMARY KEY,
+    id_projet SERIAL PRIMARY KEY,
     titre VARCHAR(200) NOT NULL,
     description TEXT,
     objectifFinancier NUMERIC(15, 2),
@@ -95,7 +95,7 @@ CREATE TABLE Soutient (
 );
 
 CREATE TABLE Contribution (
-    id_contribution INT PRIMARY KEY,
+    id_contribution SERIAL PRIMARY KEY,
     id_personne INT REFERENCES Utilisateur(id_personne) ON DELETE CASCADE,
     id_projet INT REFERENCES Projet(id_projet) ON DELETE CASCADE,
     date_heure TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -119,14 +119,14 @@ CREATE TABLE Collaboration (
 );
 
 CREATE TABLE Expediteur (
-    id_expediteur INT PRIMARY KEY,
+    id_expediteur SERIAL PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     delaisLivraisonMoyen NUMERIC(5, 1)
 );
 
 -- La table mère des contreparties
 CREATE TABLE Contrepartie (
-    id_contrepartie INT PRIMARY KEY,
+    id_contrepartie SERIAL PRIMARY KEY,
     id_contribution INT UNIQUE NOT NULL REFERENCES Contribution(id_contribution) ON DELETE CASCADE
 );
 

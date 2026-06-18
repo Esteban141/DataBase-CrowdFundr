@@ -235,3 +235,13 @@ INSERT INTO Contrepartie_physique (id_contrepartie, poidsEstime, fraisLivraison,
 (308, 8.50, 45.00, 1008),
 (309, 2.10, 18.50, 1009),
 (310, 0.80, 14.00, 1010);
+
+-- 17. Synchronisation des séquences (SERIAL)
+SELECT setval(pg_get_serial_sequence('Utilisateur', 'id_personne'), COALESCE(MAX(id_personne), 1)) FROM Utilisateur;
+SELECT setval(pg_get_serial_sequence('Membre', 'id_personne'), COALESCE(MAX(id_personne), 1)) FROM Membre;
+SELECT setval(pg_get_serial_sequence('Incubateur', 'id_incubateur'), COALESCE(MAX(id_incubateur), 1)) FROM Incubateur;
+SELECT setval(pg_get_serial_sequence('Projet', 'id_projet'), COALESCE(MAX(id_projet), 1)) FROM Projet;
+SELECT setval(pg_get_serial_sequence('Contribution', 'id_contribution'), COALESCE(MAX(id_contribution), 1)) FROM Contribution;
+SELECT setval(pg_get_serial_sequence('Expediteur', 'id_expediteur'), COALESCE(MAX(id_expediteur), 1)) FROM Expediteur;
+SELECT setval(pg_get_serial_sequence('Contrepartie', 'id_contrepartie'), COALESCE(MAX(id_contrepartie), 1)) FROM Contrepartie;
+
