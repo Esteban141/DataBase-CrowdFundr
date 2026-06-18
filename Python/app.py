@@ -20,7 +20,7 @@ CONFIG_NORMALIZED = {
     "host": "tuxa.sme.utc",
     "port": "5432",
     "database": "dbai23p017",
-    "user": "ai16p017",
+    "user": "ai23p017",
     "password": "2lPsNqyEex8Q"
 }
 
