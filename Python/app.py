@@ -477,7 +477,13 @@ def menu_admin(conn, config):
             if confirm in ['O', 'OUI', 'Y', 'YES']:
                 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                 folder = "Normalisation" if is_normalized else "SQL"
-                file_tables = os.path.join(base_dir, folder, "1_tables_v1.sql")
+                
+                if is_normalized:
+                    file_tables_name = "1_tables.sql"
+                else:
+                    file_tables_name = "1_tables_v2_serial.sql"
+                    
+                file_tables = os.path.join(base_dir, folder, file_tables_name)
                 file_data = os.path.join(base_dir, folder, "2_data.sql")
                 
                 try:
@@ -487,7 +493,7 @@ def menu_admin(conn, config):
                         sql_data = f.read()
                         
                     cur = conn.cursor()
-                    print(f"Exécution de {folder}/1_tables.sql...")
+                    print(f"Exécution de {folder}/{file_tables_name}...")
                     cur.execute(sql_tables)
                     conn.commit()
                     print("Tables recréées avec succès.")
@@ -594,9 +600,17 @@ def menu_utilisateur(conn, config):
         elif choix == "6":
             print("\n--- Ajouter une Collaboration ---")
             h_p, r_p = execute_query(conn, "SELECT id_projet, titre, dateLancement FROM Projet ORDER BY id_projet;")
-            print_table(h_p, r_p)
             
-            projet_id = input("ID du projet : ").strip()
+            for idx, row in enumerate(r_p, 1):
+                print(f"{idx:2d}. [Projet {row[0]}] {row[1]}")
+                
+            p_idx = input("\nNuméro du projet (dans la liste ci-dessus) : ").strip()
+            if p_idx.isdigit() and 1 <= int(p_idx) <= len(r_p):
+                projet_id = r_p[int(p_idx) - 1][0]
+            else:
+                print("Choix invalide.")
+                continue
+            
             role = input("Votre rôle dans l'équipe : ").strip()
             
             sql = "INSERT INTO Collaboration (id_personne, id_projet, role) VALUES (%s, %s, %s);"
@@ -607,9 +621,17 @@ def menu_utilisateur(conn, config):
         elif choix == "7":
             print("\n--- Ajouter une Contribution ---")
             h_p, r_p = execute_query(conn, "SELECT id_projet, titre, objectifFinancier FROM Projet ORDER BY id_projet;")
-            print_table(h_p, r_p)
             
-            projet_id = input("ID du projet : ").strip()
+            for idx, row in enumerate(r_p, 1):
+                print(f"{idx:2d}. [Projet {row[0]}] {row[1]}")
+                
+            p_idx = input("\nNuméro du projet (dans la liste ci-dessus) : ").strip()
+            if p_idx.isdigit() and 1 <= int(p_idx) <= len(r_p):
+                projet_id = r_p[int(p_idx) - 1][0]
+            else:
+                print("Choix invalide.")
+                continue
+            
             montant = input("Montant de la contribution : ").strip()
             
             # id_contribution est un SERIAL, on l'omet pour le laisser s'incrémenter
@@ -637,14 +659,20 @@ def menu_utilisateur(conn, config):
                 continue
                 
             print("\nProjets auxquels vous avez participé (éligibles pour un avis) :")
-            print_table(h_chk, r_chk)
+            for idx, row in enumerate(r_chk, 1):
+                print(f"{idx:2d}. [Projet {row[0]}] {row[1]}")
             
-            projet_id = input("ID du projet évalué : ").strip()
+            p_idx = input("\nNuméro du projet évalué (dans la liste) : ").strip()
+            if p_idx.isdigit() and 1 <= int(p_idx) <= len(r_chk):
+                projet_id = r_chk[int(p_idx) - 1][0]
+            else:
+                print("Choix invalide.")
+                continue
+                
             note = input("Note (1 à 5) : ").strip()
             commentaire = input("Commentaire : ").strip()
             
-            print("\nExécution...")
-            sql = "INSERT INTO AVIS (id_personne, id_projet, note, commentaire) VALUES (%s, %s, %s, %s);"
+            sql = "INSERT INTO Avis (id_personne, id_projet, note, date, commentaire) VALUES (%s, %s, %s, CURRENT_DATE, %s);"
             print("\nExécution...")
             h, r = execute_query(conn, sql, (user_id, projet_id, note, commentaire))
             print_table(h, r)
