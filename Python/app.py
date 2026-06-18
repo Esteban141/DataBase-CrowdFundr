@@ -14,7 +14,6 @@ CONFIG_ORIGINAL = {
 }
 
 
-
 CONFIG_NORMALIZED = {
     "name": "Base Normalisée",
     "is_normalized": True,
@@ -478,7 +477,7 @@ def menu_admin(conn, config):
             if confirm in ['O', 'OUI', 'Y', 'YES']:
                 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                 folder = "Normalisation" if is_normalized else "SQL"
-                file_tables = os.path.join(base_dir, folder, "1_tables.sql")
+                file_tables = os.path.join(base_dir, folder, "1_tables_v1.sql")
                 file_data = os.path.join(base_dir, folder, "2_data.sql")
                 
                 try:
